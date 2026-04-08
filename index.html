@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stranger Things — Welcome to Hawkins</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=VT323&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e41c26;
+    --deep-red: #8b0000;
+    --neon-red: #ff2a2a;
+    --gold: #c8a84b;
+    --dark: #050508;
+    --darker: #020203;
+    --mid: #0e0c12;
+    --upside-blue: #1a3a6a;
+    --upside-glow: #4a8fff;
+    --vine-green: #1a3a12;
+    --text-cream: #e8dfc8;
+    --text-muted: #9a8a6a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--darker);
+    color: var(--text-cream);
+    font-family: 'Special Elite', serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── CUSTOM SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--darker); }
+  ::-webkit-scrollbar-thumb { background: var(--deep-red); border-radius: 3px; }
+
+  /* ── STATIC OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(2,2,3,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'VT323', monospace;
+    font-size: 1.4rem;
+    color: var(--red);
+    text-shadow: 0 0 12px var(--red);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+
+  .nav-links a:hover {
+    color: var(--red);
+    text-shadow: 0 0 10px var(--red);
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(139,0,0,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 80% at 50% 100%, rgba(26,58,106,0.25) 0%, transparent 60%),
+      var(--darker);
+  }
+
+  #particles-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .st-logo {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    color: #c8180a;
+    text-shadow:
+      0 0 20px rgba(228,28,38,0.8),
+      0 0 60px rgba(228,28,38,0.4),
+      0 0 120px rgba(228,28,38,0.2),
+      4px 4px 0 #4a0a06,
+      8px 8px 0 #1a0302;
+    animation: logoFlicker 8s infinite;
+    display: block;
+  }
+
+  @keyframes logoFlicker {
+    0%,100% { opacity: 1; text-shadow: 0 0 20px rgba(228,28,38,0.8), 0 0 60px rgba(228,28,38,0.4), 0 0 120px rgba(228,28,38,0.2), 4px 4px 0 #4a0a06, 8px 8px 0 #1a0302; }
+    92% { opacity: 1; }
+    93% { opacity: 0.7; text-shadow: 0 0 8px rgba(228,28,38,0.5); }
+    94% { opacity: 1; }
+    96% { opacity: 0.85; }
+    97% { opacity: 1; }
+  }
+
+  .hero-tagline {
+    font-family: 'VT323', monospace;
+    font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+    color: var(--text-muted);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-top: 1rem;
+    animation: fadeInUp 1.5s ease 0.5s both;
+  }
+
+  .hero-year {
+    font-family: 'VT323', monospace;
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    color: var(--red);
+    letter-spacing: 0.3em;
+    margin-top: 0.5rem;
+    text-shadow: 0 0 10px var(--red);
+    animation: fadeInUp 1.5s ease 0.8s both;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: bounceDown 2s ease-in-out infinite;
+    cursor: pointer;
+  }
+
+  .hero-scroll span {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-chevron {
+    width: 20px; height: 20px;
+    border-right: 2px solid var(--red);
+    border-bottom: 2px solid var(--red);
+    transform: rotate(45deg);
+    box-shadow: 0 0 6px var(--red);
+  }
+
+  @keyframes bounceDown {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-label {
+    font-family: 'VT323', monospace;
+    font-size: 0.9rem;
+    letter-spacing: 0.5em;
+    color: var(--red);
+    text-transform: uppercase;
+    text-shadow: 0 0 8px var(--red);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--text-cream);
+    line-height: 1.1;
+  }
+
+  .section-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    margin: 1.5rem auto;
+    box-shadow: 0 0 8px var(--red);
+  }
+
+  /* ── LIGHTS STRIP ── */
+  .lights-strip {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    background: rgba(0,0,0,0.4);
+    border-top: 1px solid rgba(139,0,0,0.2);
+    border-bottom: 1px solid rgba(139,0,0,0.2);
+    overflow: hidden;
+    flex-wrap: wrap;
+  }
+
+  .light-bulb {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .light-bulb::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    animation: bulbGlow 0.1s infinite;
+  }
+
+  @keyframes bulbGlow {
+    0%,100% { box-shadow: 0 0 8px 3px currentColor; }
+  }
+
+  .light-bulb.r { background: #ff2020; color: #ff2020; animation: flickerR 3.7s infinite; }
+  .light-bulb.g { background: #20ff20; color: #20ff20; animation: flickerG 2.9s infinite; }
+  .light-bulb.b { background: #4080ff; color: #4080ff; animation: flickerB 4.1s infinite; }
+  .light-bulb.y { background: #ffe020; color: #ffe020; animation: flickerY 3.3s infinite; }
+  .light-bulb.w { background: #fffae0; color: #fffae0; animation: flickerW 2.5s infinite; }
+  .light-bulb.o { background: #ff8020; color: #ff8020; animation: flickerO 3.9s infinite; }
+
+  @keyframes flickerR { 0%,100%{opacity:1} 15%{opacity:0.1} 16%{opacity:1} 50%{opacity:0.7} 51%{opacity:1} 85%{opacity:0.3} 86%{opacity:1} }
+  @keyframes flickerG { 0%,100%{opacity:1} 25%{opacity:0.2} 26%{opacity:1} 60%{opacity:0.8} 61%{opacity:0.1} 62%{opacity:1} }
+  @keyframes flickerB { 0%,100%{opacity:0.9} 10%{opacity:0.1} 11%{opacity:1} 40%{opacity:0.5} 41%{opacity:1} 75%{opacity:0.3} }
+  @keyframes flickerY { 0%,100%{opacity:1} 20%{opacity:0.4} 21%{opacity:1} 55%{opacity:0.1} 56%{opacity:0.8} 57%{opacity:1} }
+  @keyframes flickerW { 0%,100%{opacity:1} 8%{opacity:0.2} 9%{opacity:1} 45%{opacity:0.6} 70%{opacity:0.1} 71%{opacity:1} }
+  @keyframes flickerO { 0%,100%{opacity:0.8} 30%{opacity:0.1} 31%{opacity:1} 65%{opacity:0.4} 66%{opacity:1} }
+
+  /* ── CHARACTERS ── */
+  #characters {
+    padding: 6rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .characters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .char-card {
+    position: relative;
+    border: 1px solid rgba(139,0,0,0.3);
+    background: linear-gradient(160deg, rgba(14,12,18,0.95), rgba(5,5,8,0.98));
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.4s ease, border-color 0.4s;
+    group: true;
+  }
+
+  .char-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(228,28,38,0.05), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .char-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--red);
+    box-shadow: 0 20px 60px rgba(228,28,38,0.25), 0 0 0 1px rgba(228,28,38,0.3);
+  }
+
+  .char-card:hover::before { opacity: 1; }
+
+  .char-portrait {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .char-portrait-bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .char-emoji {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));
+  }
+
+  .char-info {
+    padding: 1.2rem 1rem;
+    border-top: 1px solid rgba(139,0,0,0.2);
+  }
+
+  .char-name {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.1rem;
+    color: var(--text-cream);
+    font-weight: 700;
+  }
+
+  .char-alias {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-shadow: 0 0 6px var(--red);
+    margin-top: 0.15rem;
+  }
+
+  .char-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    line-height: 1.5;
+    font-family: 'Special Elite', serif;
+  }
+
+  .char-power {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid rgba(139,0,0,0.5);
+    font-family: 'VT323', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── UPSIDE DOWN PORTAL ── */
+  .upside-down-section {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .portal-container {
+    position: relative;
+    width: 340px;
+    height: 340px;
+    margin: 0 auto;
+  }
+
+  .portal-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    animation: portalSpin 8s linear infinite;
+  }
+
+  .portal-ring:nth-child(1) {
+    border: 3px solid rgba(74,143,255,0.6);
+    box-shadow: 0 0 30px rgba(74,143,255,0.4), inset 0 0 30px rgba(74,143,255,0.2);
+    animation-duration: 6s;
+  }
+
+  .portal-ring:nth-child(2) {
+    inset: 15px;
+    border: 2px solid rgba(74,143,255,0.4);
+    box-shadow: 0 0 20px rgba(74,143,255,0.3);
+    animation-duration: 9s;
+    animation-direction: reverse;
+  }
+
+  .portal-ring:nth-child(3) {
+    inset: 30px;
+    border: 1px solid rgba(74,143,255,0.3);
+    animation-duration: 12s;
+  }
+
+  .portal-inner {
+    position: absolute;
+    inset: 50px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(10,20,60,0.95) 0%, rgba(26,58,106,0.7) 50%, transparent 80%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: portalPulse 4s ease-in-out infinite;
+  }
+
+  .portal-eye {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #88aaff 30%, #2244cc 60%, #0a0a30 100%);
+    box-shadow: 0 0 30px rgba(74,143,255,0.8), 0 0 60px rgba(74,143,255,0.4);
+    animation: eyeGlow 3s ease-in-out infinite;
+  }
+
+  @keyframes portalSpin { to { transform: rotate(360deg); } }
+  @keyframes portalPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  @keyframes eyeGlow { 0%,100%{box-shadow:0 0 30px rgba(74,143,255,0.8),0 0 60px rgba(74,143,255,0.4)} 50%{box-shadow:0 0 50px rgba(74,143,255,1),0 0 100px rgba(74,143,255,0.6)} }
+
+  .upside-down-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--darker) 0%, rgba(10,20,50,0.6) 40%, rgba(26,58,106,0.3) 60%, var(--darker) 100%);
+    pointer-events: none;
+  }
+
+  .ud-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 4rem 2rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* ── VINES ── */
+  .vine-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.35;
+  }
+
+  /* ── VILLAINS ── */
+  .villains-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .villain-card {
+    position: relative;
+    padding: 2rem;
+    border: 1px solid rgba(139,0,0,0.4);
+    background: linear-gradient(135deg, rgba(20,5,5,0.95) 0%, rgba(5,5,8,0.98) 100%);
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .villain-card::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(transparent 20%, rgba(139,0,0,0.05) 40%, transparent 60%);
+    animation: villainRotate 12s linear infinite;
+  }
+
+  .villain-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(139,0,0,0.4), 0 0 0 1px rgba(228,28,38,0.4);
+  }
+
+  @keyframes villainRotate { to { transform: rotate(360deg); } }
+
+  .villain-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    position: relative;
+    z-index: 1;
+    animation: villainFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes villainFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .villain-name {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.5rem;
+    color: var(--red);
+    text-shadow: 0 0 15px rgba(228,28,38,0.5);
+    position: relative;
+    z-index: 1;
+  }
+
+  .villain-aka {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .villain-desc {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+  }
+
+  .threat-level {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .threat-label {
+    font-family: 'VT323', monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .threat-bars {
+    display: flex;
+    gap: 3px;
+  }
+
+  .threat-bar {
+    width: 18px;
+    height: 8px;
+    background: rgba(139,0,0,0.2);
+    border: 1px solid rgba(139,0,0,0.3);
+  }
+
+  .threat-bar.filled {
+    background: var(--red);
+    box-shadow: 0 0 5px var(--red);
+  }
+
+  /* ── HAWKINS LAB ── */
+  .lab-terminal {
+    background: rgba(0,20,0,0.4);
+    border: 1px solid rgba(0,200,0,0.2);
+    padding: 2rem;
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    color: #00cc44;
+    line-height: 1.8;
+    position: relative;
+    max-width: 700px;
+    margin: 3rem auto 0;
+  }
+
+  .lab-terminal::before {
+    content: 'HAWKINS NAT. LAB // MK-ULTRA-X // CLASSIFIED';
+    display: block;
+    color: #008822;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(0,200,0,0.2);
+    padding-bottom: 0.5rem;
+  }
+
+  .terminal-cursor {
+    display: inline-block;
+    width: 10px;
+    height: 1.1em;
+    background: #00cc44;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .terminal-line {
+    display: block;
+    animation: typeIn 0.05s steps(1) both;
+  }
+
+  /* ── SEASONS TIMELINE ── */
+  .timeline {
+    position: relative;
+    max-width: 900px;
+    margin: 3rem auto 0;
+    padding-left: 3rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 1.1rem;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--red) 10%, var(--red) 90%, transparent);
+    box-shadow: 0 0 10px var(--red);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3rem;
+    padding-left: 1.5rem;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -2.4rem;
+    top: 0.3rem;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red), 0 0 24px rgba(228,28,38,0.4);
+    border: 2px solid var(--darker);
+  }
+
+  .timeline-year {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    color: var(--red);
+    letter-spacing: 0.3em;
+    text-shadow: 0 0 8px var(--red);
+    text-transform: uppercase;
+  }
+
+  .timeline-season {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.3rem;
+    color: var(--text-cream);
+    margin-top: 0.2rem;
+  }
+
+  .timeline-summary {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  .timeline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  .tag {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid rgba(139,0,0,0.4);
+    font-family: 'VT323', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── MORSE CODE / WILL'S WALL ── */
+  .alphabet-wall {
+    background: linear-gradient(135deg, rgba(40,15,5,0.6), rgba(5,5,8,0.9));
+    border: 1px solid rgba(139,0,0,0.3);
+    padding: 2rem;
+    max-width: 800px;
+    margin: 3rem auto 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .alphabet-wall::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 30px,
+      rgba(139,0,0,0.04) 30px,
+      rgba(139,0,0,0.04) 31px
+    );
+    pointer-events: none;
+  }
+
+  .wall-title {
+    font-family: 'VT323', monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .alphabet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .letter-cell {
+    text-align: center;
+    position: relative;
+  }
+
+  .letter-char {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.4rem;
+    color: var(--text-cream);
+    opacity: 0.7;
+    transition: all 0.2s;
+  }
+
+  .letter-light {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin: 0.2rem auto 0;
+    background: rgba(255,255,255,0.1);
+    transition: all 0.2s;
+  }
+
+  .letter-cell.active .letter-char {
+    color: #fff;
+    opacity: 1;
+    text-shadow: 0 0 15px currentColor;
+  }
+
+  .letter-cell.active .letter-light {
+    animation: lightOn 0.15s ease forwards;
+  }
+
+  @keyframes lightOn {
+    to { background: var(--bulb-color, #ffee88); box-shadow: 0 0 8px var(--bulb-color, #ffee88), 0 0 16px var(--bulb-color, #ffee88); }
+  }
+
+  .message-input-area {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .message-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 0.6rem 1rem;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(139,0,0,0.4);
+    color: var(--text-cream);
+    font-family: 'Special Elite', serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .message-input:focus { border-color: var(--red); box-shadow: 0 0 10px rgba(228,28,38,0.2); }
+
+  .message-btn {
+    padding: 0.6rem 1.5rem;
+    background: var(--deep-red);
+    border: 1px solid var(--red);
+    color: var(--text-cream);
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .message-btn:hover {
+    background: var(--red);
+    box-shadow: 0 0 20px rgba(228,28,38,0.4);
+  }
+
+  .secret-message-display {
+    margin-top: 1rem;
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    color: var(--red);
+    letter-spacing: 0.3em;
+    min-height: 2rem;
+    text-shadow: 0 0 8px var(--red);
+  }
+
+  /* ── QUOTES ── */
+  .quotes-section {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .quote-card {
+    position: relative;
+    padding: 2rem 2rem 2rem 3rem;
+    margin-bottom: 2rem;
+    border-left: 3px solid var(--red);
+    background: linear-gradient(90deg, rgba(139,0,0,0.08), transparent);
+    box-shadow: inset 0 0 30px rgba(139,0,0,0.05);
+  }
+
+  .quote-card::before {
+    content: '"';
+    position: absolute;
+    top: -0.5rem;
+    left: 0.5rem;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 4rem;
+    color: rgba(139,0,0,0.3);
+    line-height: 1;
+  }
+
+  .quote-text {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--text-cream);
+    line-height: 1.7;
+  }
+
+  .quote-author {
+    font-family: 'VT323', monospace;
+    font-size: 0.85rem;
+    color: var(--red);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.8rem;
+    text-shadow: 0 0 6px var(--red);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid rgba(139,0,0,0.2);
+    background: linear-gradient(to top, rgba(139,0,0,0.05), transparent);
+  }
+
+  .footer-logo {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 2rem;
+    color: var(--red);
+    text-shadow: 0 0 15px rgba(228,28,38,0.5);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .footer-text {
+    font-family: 'VT323', monospace;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .footer-disclaimer {
+    margin-top: 1.5rem;
+    font-size: 0.7rem;
+    color: rgba(154,138,106,0.4);
+    font-family: 'Special Elite', serif;
+  }
+
+  /* ── GLITCH EFFECT ── */
+  .glitch {
+    position: relative;
+  }
+
+  .glitch:hover::before,
+  .glitch:hover::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  .glitch:hover::before {
+    color: #ff0044;
+    clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+    transform: translateX(-3px);
+    animation: glitchA 0.4s steps(2) infinite;
+  }
+
+  .glitch:hover::after {
+    color: #0044ff;
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    transform: translateX(3px);
+    animation: glitchB 0.4s steps(2) infinite;
+  }
+
+  @keyframes glitchA { 0%{clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%)} 50%{clip-path:polygon(0 10%,100% 10%,100% 40%,0 40%)} }
+  @keyframes glitchB { 0%{clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%)} 50%{clip-path:polygon(0 70%,100% 70%,100% 90%,0 90%)} }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .characters-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+    .villains-grid { grid-template-columns: 1fr; }
+    .portal-container { width: 240px; height: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⊘ Hawkins</div>
+  <ul class="nav-links">
+    <li><a href="#characters">Characters</a></li>
+    <li><a href="#upside-down">Upside Down</a></li>
+    <li><a href="#villains">Threats</a></li>
+    <li><a href="#seasons">Seasons</a></li>
+    <li><a href="#communicate">Communicate</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-bg"></div>
+  <canvas id="particles-canvas"></canvas>
+
+  <div class="hero-content">
+    <span class="st-logo glitch" data-text="Stranger Things">Stranger Things</span>
+    <p class="hero-tagline">Hawkins, Indiana — Population: Endangered</p>
+    <p class="hero-year">⁕ 1983 – 1987 ⁕</p>
+  </div>
+
+  <div class="hero-scroll" onclick="document.getElementById('characters').scrollIntoView({behavior:'smooth'})">
+    <span>Scroll to enter</span>
+    <div class="scroll-chevron"></div>
+  </div>
+</div>
+
+<!-- LIGHTS -->
+<div class="lights-strip">
+  <div class="light-bulb r"></div><div class="light-bulb g"></div><div class="light-bulb b"></div>
+  <div class="light-bulb y"></div><div class="light-bulb w"></div><div class="light-bulb o"></div>
+  <div class="light-bulb r"></div><div class="light-bulb b"></div><div class="light-bulb g"></div>
+  <div class="light-bulb y"></div><div class="light-bulb r"></div><div class="light-bulb w"></div>
+  <div class="light-bulb b"></div><div class="light-bulb o"></div><div class="light-bulb g"></div>
+  <div class="light-bulb r"></div><div class="light-bulb y"></div><div class="light-bulb b"></div>
+  <div class="light-bulb w"></div><div class="light-bulb r"></div><div class="light-bulb g"></div>
+  <div class="light-bulb o"></div><div class="light-bulb b"></div><div class="light-bulb y"></div>
+  <div class="light-bulb r"></div><div class="light-bulb w"></div><div class="light-bulb g"></div>
+</div>
+
+<!-- CHARACTERS -->
+<section id="characters">
+  <div class="section-header">
+    <span class="section-label">// People of Hawkins</span>
+    <h2 class="section-title">The Party & Beyond</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="characters-grid" id="chars-grid"></div>
+</section>
+
+<!-- UPSIDE DOWN -->
+<div class="upside-down-section" id="upside-down" style="min-height:80vh;position:relative;overflow:hidden;">
+  <div class="upside-down-bg"></div>
+
+  <svg class="vine-svg" viewBox="0 0 1400 600" preserveAspectRatio="xMidYMid slice">
+    <g stroke="#1a3a12" stroke-width="1.5" fill="none" opacity="0.7">
+      <path d="M0,600 Q100,400 200,300 Q300,200 400,250 Q500,300 550,200 Q600,100 700,150"/>
+      <path d="M1400,600 Q1300,400 1200,320 Q1100,240 1000,270 Q900,300 850,180 Q800,60 700,150"/>
+      <path d="M200,600 Q250,500 280,400 Q310,300 350,350"/>
+      <path d="M1200,600 Q1150,480 1120,380 Q1090,280 1050,330"/>
+      <path d="M50,600 Q80,520 120,460 Q160,400 190,430"/>
+      <path d="M700,600 Q680,500 660,440 Q640,380 700,350 Q760,320 740,270"/>
+      <!-- small offshoots -->
+      <path d="M300,320 Q320,290 340,310"/>
+      <path d="M440,230 Q460,210 450,240"/>
+      <path d="M900,220 Q920,200 910,230"/>
+      <path d="M1100,290 Q1080,270 1090,300"/>
+    </g>
+    <!-- spore particles -->
+    <circle cx="350" cy="280" r="2" fill="#4a8fff" opacity="0.4"><animate attributeName="cy" from="280" to="100" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.4" to="0" dur="6s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="300" r="1.5" fill="#4a8fff" opacity="0.5"><animate attributeName="cy" from="300" to="80" dur="8s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.5" to="0" dur="8s" repeatCount="indefinite"/></circle>
+    <circle cx="1050" cy="260" r="2" fill="#4a8fff" opacity="0.3"><animate attributeName="cy" from="260" to="60" dur="7s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.3" to="0" dur="7s" repeatCount="indefinite"/></circle>
+    <circle cx="200" cy="400" r="1" fill="#8aff8a" opacity="0.3"><animate attributeName="cy" from="400" to="150" dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.3" to="0" dur="9s" repeatCount="indefinite"/></circle>
+  </svg>
+
+  <div class="ud-content">
+    <span class="section-label">// Parallel Dimension</span>
+    <h2 class="section-title">The Upside Down</h2>
+    <div class="section-divider"></div>
+
+    <div class="portal-container" style="margin:2rem auto;">
+      <div class="portal-ring"></div>
+      <div class="portal-ring"></div>
+      <div class="portal-ring"></div>
+      <div class="portal-inner">
+        <div class="portal-eye"></div>
+      </div>
+    </div>
+
+    <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.8;margin-top:2rem;max-width:500px;margin-left:auto;margin-right:auto;">
+      A dark reflection of Hawkins, Indiana — frozen in time, blanketed in toxic spores, and ruled by the terrifying Hive Mind. Every tree, every building exists in perfect dark symmetry with our world. The air itself is poisonous. And it is alive.
+    </p>
+
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;">
+      <div style="padding:0.8rem 1.5rem;border:1px solid rgba(74,143,255,0.3);background:rgba(26,58,106,0.2);text-align:center;">
+        <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--upside-glow);text-shadow:0 0 10px var(--upside-glow)">−21°C</div>
+        <div style="font-family:'VT323',monospace;font-size:0.7rem;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:0.2rem">Avg. Temp</div>
+      </div>
+      <div style="padding:0.8rem 1.5rem;border:1px solid rgba(74,143,255,0.3);background:rgba(26,58,106,0.2);text-align:center;">
+        <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--upside-glow);text-shadow:0 0 10px var(--upside-glow)">∞</div>
+        <div style="font-family:'VT323',monospace;font-size:0.7rem;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:0.2rem">Mind Flayer Reach</div>
+      </div>
+      <div style="padding:0.8rem 1.5rem;border:1px solid rgba(74,143,255,0.3);background:rgba(26,58,106,0.2);text-align:center;">
+        <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--upside-glow);text-shadow:0 0 10px var(--upside-glow)">0%</div>
+        <div style="font-family:'VT323',monospace;font-size:0.7rem;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:0.2rem">Survival Rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VILLAINS -->
+<section id="villains" style="max-width:1400px;margin:0 auto;padding:6rem 2rem;">
+  <div class="section-header">
+    <span class="section-label">// Threat Assessment</span>
+    <h2 class="section-title">The Enemies</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="villains-grid" id="villains-grid"></div>
+</section>
+
+<!-- HAWKINS LAB TERMINAL -->
+<section style="max-width:1400px;margin:0 auto;padding:4rem 2rem;" id="lab">
+  <div class="section-header">
+    <span class="section-label">// Hawkins National Laboratory</span>
+    <h2 class="section-title">MK-Ultra Files</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="lab-terminal" id="terminal-output"></div>
+</section>
+
+<!-- SEASONS TIMELINE -->
+<section id="seasons" style="max-width:1400px;margin:0 auto;padding:6rem 2rem;">
+  <div class="section-header">
+    <span class="section-label">// Story So Far</span>
+    <h2 class="section-title">Season by Season</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<!-- WILL'S WALL — INTERACTIVE -->
+<section id="communicate" style="max-width:1400px;margin:0 auto;padding:6rem 2rem;">
+  <div class="section-header">
+    <span class="section-label">// Joyce Byers' Communication System</span>
+    <h2 class="section-title">Send a Message</h2>
+    <div class="section-divider"></div>
+    <p style="font-size:0.85rem;color:var(--text-muted);max-width:400px;margin:1rem auto 0;">Type a message and watch the lights spell it out — just like Will did from the Upside Down.</p>
+  </div>
+
+  <div class="alphabet-wall">
+    <div class="wall-title">// Joyce Byers' Wall — Hawkins, Indiana — 1983</div>
+    <div class="alphabet-grid" id="alphabet-grid"></div>
+    <div class="message-input-area">
+      <input class="message-input" id="msg-input" type="text" maxlength="40" placeholder="Type your message from the Upside Down...">
+      <button class="message-btn" onclick="playMessage()">Transmit</button>
+    </div>
+    <div class="secret-message-display" id="secret-display"></div>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section style="max-width:1000px;margin:0 auto;padding:6rem 2rem;">
+  <div class="section-header">
+    <span class="section-label">// Words from Hawkins</span>
+    <h2 class="section-title">Iconic Lines</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="quotes-section" id="quotes-container"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Stranger Things</span>
+  <p class="footer-text">Hawkins, Indiana · Est. 1983 · Population: Mostly Alive</p>
+  <div class="lights-strip" style="max-width:400px;margin:1.5rem auto;justify-content:center;">
+    <div class="light-bulb r"></div><div class="light-bulb g"></div><div class="light-bulb b"></div>
+    <div class="light-bulb y"></div><div class="light-bulb w"></div><div class="light-bulb o"></div>
+    <div class="light-bulb r"></div><div class="light-bulb g"></div><div class="light-bulb b"></div>
+  </div>
+  <p class="footer-disclaimer">A fan tribute. Stranger Things is a trademark of Netflix / The Duffer Brothers. This site is non-commercial and made with ❤ and fear.</p>
+</footer>
+
+<script>
+/* ─── DATA ─── */
+const characters = [
+  { name: "Eleven", alias: "Jane Hopper · 011", emoji: "⚡", bg: "linear-gradient(160deg,#3a0a0a,#0a0a2a)", power: "Psychokinesis", desc: "Escaped test subject with terrifying telekinetic and psychic abilities. Closes gates. Finds people. Fights monsters." },
+  { name: "Mike Wheeler", alias: "The Heart", emoji: "📻", bg: "linear-gradient(160deg,#0a1a3a,#050508)", power: "Leadership", desc: "Fiercely loyal Dungeon Master and leader of the Party. Will do anything for Eleven and his friends." },
+  { name: "Dustin Henderson", alias: "The Brains", emoji: "🎤", bg: "linear-gradient(160deg,#0a2a0a,#050508)", power: "Intellect", desc: "The Party's resident genius. Tamed a baby Demogorgon, built a radio tower for love, and never lost his optimism." },
+  { name: "Lucas Sinclair", alias: "The Muscle", emoji: "🪃", bg: "linear-gradient(160deg,#1a1a0a,#050508)", power: "Slingshot Precision", desc: "The pragmatic and loyal friend. Level-headed in crisis and the first to question the impossible — then fight it anyway." },
+  { name: "Will Byers", alias: "The Wise", emoji: "🎨", bg: "linear-gradient(160deg,#0a1a2a,#050508)", power: "Hive Sense", desc: "Survivor of the Upside Down. Possessed by the Mind Flayer. His connection to the dark dimension never fully severed." },
+  { name: "Jim Hopper", alias: "Chief Hopper", emoji: "🔦", bg: "linear-gradient(160deg,#2a1a0a,#050508)", power: "Tenacity", desc: "Hawkins' gruff Police Chief. Lost a daughter, found another. Sacrifices everything — repeatedly — for those he loves." },
+  { name: "Joyce Byers", alias: "The Believer", emoji: "🧩", bg: "linear-gradient(160deg,#1a0a2a,#050508)", power: "Mother's Instinct", desc: "Never gave up on Will when the whole town had. Built a communication wall. Moved mountains and cities for her sons." },
+  { name: "Max Mayfield", alias: "Madmax", emoji: "🛹", bg: "linear-gradient(160deg,#2a0a1a,#050508)", power: "Running Away", desc: "Fearless skater girl with a troubled home life. Faced Vecna with Kate Bush and iron willpower." },
+  { name: "Steve Harrington", alias: "The Babysitter", emoji: "🏏", bg: "linear-gradient(160deg,#0a2a1a,#050508)", power: "The Bat", desc: "Once a self-absorbed jock, now Hawkins' most reliable monster-fighter and accidental nanny. The hair, though — iconic." },
+  { name: "Robin Buckley", alias: "The Analyst", emoji: "🧇", bg: "linear-gradient(160deg,#0a0a2a,#050508)", power: "Codebreaking", desc: "Sharp-tongued Scoops Ahoy employee who cracked a Russian code. Brave, brilliant, and utterly unimpressed by danger." },
+  { name: "Nancy Wheeler", alias: "The Fighter", emoji: "🔫", bg: "linear-gradient(160deg,#1a2a0a,#050508)", power: "Journalism + Guns", desc: "She went from scared teenager to monster-hunting investigative journalist. Arms herself. Always shows up." },
+  { name: "Jonathan Byers", alias: "The Photographer", emoji: "📷", bg: "linear-gradient(160deg,#2a2a0a,#050508)", power: "Observation", desc: "Quiet, artistic, fiercely protective of Will and Joyce. His camera captured things no one was meant to see." },
+  { name: "Billy Hargrove", alias: "The Antagonist", emoji: "🌊", bg: "linear-gradient(160deg,#1a0a0a,#050508)", power: "Intimidation", desc: "Dangerous and deeply broken. Possessed by the Mind Flayer — but found his humanity in a single, devastating act." },
+  { name: "Eddie Munson", alias: "Hellfire Club", emoji: "🎸", bg: "linear-gradient(160deg,#0a1a0a,#050508)", power: "Shredding Guitar", desc: "Hawkins' most misunderstood metalhead. Died a hero to Vecna's bats, guitar in hand. Never ran away from a fight." },
+];
+
+const villains = [
+  { name: "The Demogorgon", aka: "Season 1 Threat", icon: "🌸", desc: "A predatory creature from the Upside Down with a flower-like maw instead of a face. Drawn to blood. Immune to conventional weapons. Hunts through walls as if they aren't there.", threat: 4 },
+  { name: "The Mind Flayer", aka: "Shadow Monster · The Hivemind", icon: "🕷️", desc: "A colossal interdimensional entity of pure malevolence. Controls every creature in the Upside Down as extensions of its singular will. It does not tire. It does not forgive. It remembers.", threat: 5 },
+  { name: "Vecna", aka: "Henry Creel · One · 001", icon: "🧠", desc: "The true intelligence behind the chaos. Once Hawkins Lab's first and most powerful test subject, now the architect of all suffering. He builds gates through trauma and preys on the broken.", threat: 5 },
+  { name: "The Demodogs", aka: "D'Artagnan · Pack Hunters", icon: "🐕", desc: "Adolescent Demogorgons that move in packs under the Mind Flayer's command. Fast, feral, and utterly merciless — like dogs crossed with every nightmare you've ever had.", threat: 3 },
+  { name: "The Demobats", aka: "Upside Down Fauna", icon: "🦇", desc: "Winged creatures of the Upside Down that swarm in enormous numbers. Each tail acts as a lash. Together they are a living storm. They answered Vecna's call and nearly claimed Eddie Munson.", threat: 3 },
+  { name: "Brenner / Dr. Martin", aka: "Papa", icon: "🧪", desc: "Hawkins Lab's cold, methodical director. He doesn't hunt with claws — he hunts with clipboards and procedures. The architect of Eleven's suffering, and the man who made a weapon of a child.", threat: 4 },
+];
+
+const seasons = [
+  { year: "November 1983", season: "Season 1 — The Vanishing of Will Byers", summary: "Twelve-year-old Will Byers disappears into the night. His friends discover a strange girl in the woods — Eleven — with shaved head and impossible powers. The Demogorgon stalks Hawkins. Joyce talks to her walls.", tags: ["Demogorgon", "Upside Down", "Eleven Escapes", "The Party Begins"] },
+  { year: "October–November 1984", season: "Season 2 — The Mind Flayer Awakens", summary: "Will is home but not alone — the Shadow Monster has infected him. A new gate has opened. Bob Newby, superhero, gives everything. Eleven finds her people. The Mind Flayer is introduced — and it is vast.", tags: ["Mind Flayer", "Demodogs", "Bob Newby", "Eleven & Hopper"] },
+  { year: "Summer 1985", season: "Season 3 — The Battle of Starcourt", summary: "Russians dig beneath Starcourt Mall to reopen the gate. The Mind Flayer builds a new body from Hawkins residents. Hopper and Joyce confront the Soviets. In the mall's final battle, the gate closes — and Hopper is gone.", tags: ["Starcourt Mall", "The Russians", "Scoops Ahoy", "Hopper 'Dies'"] },
+  { year: "March 1986", season: "Season 4 — Nightmare at Creel House", summary: "Vecna reveals himself — the true master. Eleven must recover her powers. Max faces her demons — literally. A guitar solo echoes through the Upside Down. The gate is torn open across all of Hawkins. The war begins.", tags: ["Vecna", "Creel House", "Kate Bush", "Eddie Munson", "Hellfire Club"] },
+];
+
+const quotes = [
+  { text: "Friends don't lie.", author: "Eleven" },
+  { text: "Mornings are for coffee and contemplation.", author: "Jim Hopper" },
+  { text: "She's our friend and she's crazy!", author: "Dustin Henderson" },
+  { text: "I am on a curiosity voyage, and I need my paddles to travel.", author: "Dustin Henderson" },
+  { text: "Will the real Will Byers please stand up?", author: "Will Byers, the Upside Down" },
+  { text: "DEMOGORGON!", author: "Dustin Henderson" },
+  { text: "You shouldn't like things because people tell you you're supposed to.", author: "Jonathan Byers" },
+  { text: "Master of Puppets is playing. Eddie Munson is shredding. The bats are watching.", author: "The Narrator (us)" },
+];
+
+const terminalLines = [
+  "SYSTEM BOOT... OK",
+  "HAWKINS NAT. LAB // RESTRICTED ACCESS",
+  "",
+  "> SUBJECT: JANE (011) — STATUS: ESCAPED",
+  "> SUBJECT: HENRY (001) — STATUS: UNKNOWN / RECLASSIFIED",
+  "> GATE STATUS: SEALED [TEMP]",
+  "",
+  "> ORGANISM: DEMOGORGON — NEUTRALIZED",
+  "> ORGANISM: MIND FLAYER — DORMANT? [UNCONFIRMED]",
+  "> ORGANISM: VECNA — ACTIVE [CRITICAL]",
+  "",
+  "> PSYCH PROTOCOL MK-ULTRA-X: ACTIVE",
+  "> SENSORY DEPRIVATION TANK: OPERATIONAL",
+  "> HAWKINS POWER GRID: ANOMALOUS FLUCTUATIONS",
+  "",
+  "> WARNING: THE GATE IS NOT FULLY CLOSED",
+  "> WARNING: SPORE COUNT RISING",
+  "> WARNING: ████████████████████████",
+  "",
+  "> CLASSIFIED BEYOND THIS POINT_",
+];
+
+/* ─── RENDER CHARACTERS ─── */
+const grid = document.getElementById('chars-grid');
+characters.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'char-card';
+  card.innerHTML = `
+    <div class="char-portrait" style="background:${c.bg}">
+      <span class="char-emoji" style="font-size:5rem">${c.emoji}</span>
+    </div>
+    <div class="char-info">
+      <div class="char-name">${c.name}</div>
+      <div class="char-alias">${c.alias}</div>
+      <div class="char-desc">${c.desc}</div>
+      <span class="char-power">${c.power}</span>
+    </div>`;
+  grid.appendChild(card);
+});
+
+/* ─── RENDER VILLAINS ─── */
+const vGrid = document.getElementById('villains-grid');
+villains.forEach(v => {
+  const card = document.createElement('div');
+  card.className = 'villain-card';
+  const bars = Array.from({length:5},(_,i)=>`<div class="threat-bar ${i<v.threat?'filled':''}"></div>`).join('');
+  card.innerHTML = `
+    <span class="villain-icon">${v.icon}</span>
+    <div class="villain-name">${v.name}</div>
+    <div class="villain-aka">${v.aka}</div>
+    <div class="villain-desc">${v.desc}</div>
+    <div class="threat-level">
+      <span class="threat-label">Threat</span>
+      <div class="threat-bars">${bars}</div>
+    </div>`;
+  vGrid.appendChild(card);
+});
+
+/* ─── TERMINAL TYPEWRITER ─── */
+const terminal = document.getElementById('terminal-output');
+let lineIdx = 0;
+function typeTerminal() {
+  if (lineIdx >= terminalLines.length) {
+    const cursor = document.createElement('span');
+    cursor.className = 'terminal-cursor';
+    terminal.appendChild(cursor);
+    return;
+  }
+  const line = document.createElement('div');
+  line.style.cssText = 'display:block;min-height:1.8em';
+  terminal.appendChild(line);
+  const text = terminalLines[lineIdx];
+  let charIdx = 0;
+  const typeChar = () => {
+    if (charIdx < text.length) {
+      line.textContent += text[charIdx++];
+      setTimeout(typeChar, 18 + Math.random() * 25);
+    } else {
+      lineIdx++;
+      setTimeout(typeTerminal, lineIdx < terminalLines.length && terminalLines[lineIdx] === '' ? 80 : 120);
+    }
+  };
+  typeChar();
+}
+
+/* Start typing when terminal scrolls into view */
+const termObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) { typeTerminal(); termObserver.disconnect(); }
+}, { threshold: 0.3 });
+termObserver.observe(terminal);
+
+/* ─── RENDER TIMELINE ─── */
+const timeline = document.getElementById('timeline');
+seasons.forEach(s => {
+  const item = document.createElement('div');
+  item.className = 'timeline-item';
+  const tags = s.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  item.innerHTML = `
+    <div class="timeline-dot"></div>
+    <div class="timeline-year">${s.year}</div>
+    <div class="timeline-season">${s.season}</div>
+    <div class="timeline-summary">${s.summary}</div>
+    <div class="timeline-tags">${tags}</div>`;
+  timeline.appendChild(item);
+});
+
+/* ─── RENDER QUOTES ─── */
+const qContainer = document.getElementById('quotes-container');
+quotes.forEach(q => {
+  const div = document.createElement('div');
+  div.className = 'quote-card';
+  div.innerHTML = `<div class="quote-text">${q.text}</div><div class="quote-author">— ${q.author}</div>`;
+  qContainer.appendChild(div);
+});
+
+/* ─── ALPHABET WALL ─── */
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const bulbColors = ['#ff4444','#44ff44','#4488ff','#ffee44','#ffe8cc','#ff8844'];
+const alphaGrid = document.getElementById('alphabet-grid');
+const cells = {};
+
+letters.forEach((l, i) => {
+  const cell = document.createElement('div');
+  cell.className = 'letter-cell';
+  const color = bulbColors[i % bulbColors.length];
+  cell.innerHTML = `<div class="letter-char">${l}</div><div class="letter-light"></div>`;
+  cell.querySelector('.letter-light').style.setProperty('--bulb-color', color);
+  alphaGrid.appendChild(cell);
+  cells[l] = { el: cell, color };
+});
+
+let msgTimeout = null;
+function playMessage() {
+  const raw = document.getElementById('msg-input').value.toUpperCase().replace(/[^A-Z ]/g,'');
+  if (!raw.trim()) return;
+  document.getElementById('secret-display').textContent = '';
+  if (msgTimeout) clearTimeout(msgTimeout);
+
+  Object.values(cells).forEach(c => { c.el.classList.remove('active'); c.el.querySelector('.letter-light').style.animation='none'; c.el.querySelector('.letter-light').style.background='rgba(255,255,255,0.1)'; c.el.querySelector('.letter-light').style.boxShadow='none'; });
+
+  let i = 0;
+  let displayed = '';
+  function next() {
+    if (i > 0 && raw[i-1] !== ' ') {
+      const prev = cells[raw[i-1]];
+      if (prev) { prev.el.classList.remove('active'); prev.el.querySelector('.letter-light').style.animation='none'; prev.el.querySelector('.letter-light').style.background='rgba(255,255,255,0.1)'; prev.el.querySelector('.letter-light').style.boxShadow='none'; }
+    }
+    if (i >= raw.length) {
+      document.getElementById('secret-display').textContent = '> Message received from the Upside Down.';
+      return;
+    }
+    const ch = raw[i];
+    if (ch !== ' ' && cells[ch]) {
+      const cell = cells[ch];
+      cell.el.classList.add('active');
+      const light = cell.el.querySelector('.letter-light');
+      light.style.animation = '';
+      light.style.background = cell.color;
+      light.style.boxShadow = `0 0 8px ${cell.color}, 0 0 16px ${cell.color}`;
+      displayed += ch;
+      document.getElementById('secret-display').textContent = '> ' + displayed;
+    } else if (ch === ' ') {
+      displayed += ' ';
+    }
+    i++;
+    msgTimeout = setTimeout(next, ch === ' ' ? 400 : 320);
+  }
+  next();
+}
+
+document.getElementById('msg-input').addEventListener('keydown', e => { if (e.key === 'Enter') playMessage(); });
+
+/* ─── PARTICLES (floating upside down spores) ─── */
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 2 + 0.5,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: -Math.random() * 0.5 - 0.1,
+    alpha: Math.random() * 0.5 + 0.1,
+    color: Math.random() > 0.6 ? '#4a8fff' : (Math.random() > 0.5 ? '#ff4444' : '#aaffaa'),
+    life: Math.random(),
+  });
+}
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life += 0.002;
+    if (p.y < -10 || p.life > 1) {
+      p.y = canvas.height + 5;
+      p.x = Math.random() * canvas.width;
+      p.life = 0;
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha * (1 - p.life);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+/* ─── SCROLL REVEAL ─── */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.char-card, .villain-card, .timeline-item, .quote-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(30px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  revealObserver.observe(el);
+});
+</script>
+</body>
+</html>
