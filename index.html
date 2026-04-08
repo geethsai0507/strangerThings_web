@@ -34,19 +34,41 @@
   }
 
   /* ── CUSTOM SCROLLBAR ── */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--darker); }
-  ::-webkit-scrollbar-thumb { background: var(--deep-red); border-radius: 3px; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--darker); border-left: 1px solid rgba(139,0,0,0.2); }
+  ::-webkit-scrollbar-thumb { background: var(--deep-red); border-radius: 0px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--red); }
 
-  /* ── STATIC OVERLAY ── */
-  body::before {
+  /* ── CRT & STATIC OVERLAYS ── */
+  .crt::before {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 9998;
+    background-size: 100% 3px, 6px 100%;
+    pointer-events: none;
+  }
+  
+  .crt::after {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%);
+    z-index: 9999;
+    pointer-events: none;
+  }
+
+  body::after {
     content: '';
     position: fixed;
     inset: 0;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
     pointer-events: none;
-    z-index: 9999;
-    opacity: 0.35;
+    z-index: 9997;
+    opacity: 0.4;
   }
 
   /* ── NAVBAR ── */
@@ -59,6 +81,8 @@
     justify-content: space-between;
     align-items: center;
     background: linear-gradient(to bottom, rgba(2,2,3,0.95), transparent);
+    border-bottom: 1px solid rgba(228,28,38,0.1);
+    backdrop-filter: blur(5px);
   }
 
   .nav-logo {
@@ -106,9 +130,12 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(139,0,0,0.18) 0%, transparent 70%),
-      radial-gradient(ellipse 100% 80% at 50% 100%, rgba(26,58,106,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(139,0,0,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 80% at 50% 100%, rgba(26,58,106,0.3) 0%, transparent 60%),
+      url('https://images.unsplash.com/photo-1509233725247-49e657c54213?auto=format&fit=crop&w=1920&q=80') center/cover,
       var(--darker);
+    background-blend-mode: overlay;
+    filter: brightness(0.4) contrast(1.2);
   }
 
   #particles-canvas {
@@ -130,21 +157,20 @@
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 0.9;
-    color: #c8180a;
+    color: transparent;
+    -webkit-text-stroke: 2px #c8180a;
     text-shadow:
       0 0 20px rgba(228,28,38,0.8),
       0 0 60px rgba(228,28,38,0.4),
-      0 0 120px rgba(228,28,38,0.2),
-      4px 4px 0 #4a0a06,
-      8px 8px 0 #1a0302;
+      4px 4px 0 rgba(228,28,38,0.3);
     animation: logoFlicker 8s infinite;
     display: block;
   }
 
   @keyframes logoFlicker {
-    0%,100% { opacity: 1; text-shadow: 0 0 20px rgba(228,28,38,0.8), 0 0 60px rgba(228,28,38,0.4), 0 0 120px rgba(228,28,38,0.2), 4px 4px 0 #4a0a06, 8px 8px 0 #1a0302; }
+    0%,100% { opacity: 1; text-shadow: 0 0 20px rgba(228,28,38,0.8), 0 0 60px rgba(228,28,38,0.4), 4px 4px 0 rgba(228,28,38,0.3); -webkit-text-stroke: 2px #c8180a; }
     92% { opacity: 1; }
-    93% { opacity: 0.7; text-shadow: 0 0 8px rgba(228,28,38,0.5); }
+    93% { opacity: 0.7; text-shadow: 0 0 8px rgba(228,28,38,0.5); -webkit-text-stroke: 1px #c8180a; }
     94% { opacity: 1; }
     96% { opacity: 0.85; }
     97% { opacity: 1; }
@@ -153,11 +179,12 @@
   .hero-tagline {
     font-family: 'VT323', monospace;
     font-size: clamp(0.9rem, 2.5vw, 1.4rem);
-    color: var(--text-muted);
+    color: var(--text-cream);
     letter-spacing: 0.4em;
     text-transform: uppercase;
     margin-top: 1rem;
     animation: fadeInUp 1.5s ease 0.5s both;
+    text-shadow: 0 0 10px rgba(0,0,0,0.8);
   }
 
   .hero-year {
@@ -181,13 +208,14 @@
     gap: 0.5rem;
     animation: bounceDown 2s ease-in-out infinite;
     cursor: pointer;
+    z-index: 20;
   }
 
   .hero-scroll span {
     font-family: 'VT323', monospace;
     font-size: 0.85rem;
     letter-spacing: 0.3em;
-    color: var(--text-muted);
+    color: var(--text-cream);
     text-transform: uppercase;
   }
 
@@ -214,6 +242,8 @@
     padding: 6rem 2rem;
     max-width: 1400px;
     margin: 0 auto;
+    position: relative;
+    z-index: 5;
   }
 
   .section-header {
@@ -223,7 +253,7 @@
 
   .section-label {
     font-family: 'VT323', monospace;
-    font-size: 0.9rem;
+    font-size: 1rem;
     letter-spacing: 0.5em;
     color: var(--red);
     text-transform: uppercase;
@@ -241,10 +271,10 @@
 
   .section-divider {
     width: 60px;
-    height: 2px;
+    height: 3px;
     background: linear-gradient(90deg, transparent, var(--red), transparent);
     margin: 1.5rem auto;
-    box-shadow: 0 0 8px var(--red);
+    box-shadow: 0 0 12px var(--red);
   }
 
   /* ── LIGHTS STRIP ── */
@@ -253,11 +283,12 @@
     justify-content: center;
     gap: 1.5rem;
     padding: 1.5rem 0;
-    background: rgba(0,0,0,0.4);
-    border-top: 1px solid rgba(139,0,0,0.2);
-    border-bottom: 1px solid rgba(139,0,0,0.2);
+    background: rgba(0,0,0,0.6);
+    border-top: 1px solid rgba(139,0,0,0.3);
+    border-bottom: 1px solid rgba(139,0,0,0.3);
     overflow: hidden;
     flex-wrap: wrap;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
   }
 
   .light-bulb {
@@ -293,17 +324,12 @@
   @keyframes flickerO { 0%,100%{opacity:0.8} 30%{opacity:0.1} 31%{opacity:1} 65%{opacity:0.4} 66%{opacity:1} }
 
   /* ── CHARACTERS ── */
-  #characters {
-    padding: 6rem 2rem;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-
   .characters-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2.5rem;
     margin-top: 3rem;
+    perspective: 1000px; /* For 3D effect */
   }
 
   .char-card {
@@ -311,24 +337,26 @@
     border: 1px solid rgba(139,0,0,0.3);
     background: linear-gradient(160deg, rgba(14,12,18,0.95), rgba(5,5,8,0.98));
     overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.4s ease, border-color 0.4s;
-    group: true;
+    cursor: crosshair;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease, border-color 0.4s, box-shadow 0.4s;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
   }
 
   .char-card::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(160deg, rgba(228,28,38,0.05), transparent 60%);
+    background: linear-gradient(160deg, rgba(228,28,38,0.1), transparent 60%);
     opacity: 0;
     transition: opacity 0.4s;
+    z-index: 10;
+    pointer-events: none;
   }
 
   .char-card:hover {
-    transform: translateY(-8px) scale(1.02);
     border-color: var(--red);
-    box-shadow: 0 20px 60px rgba(228,28,38,0.25), 0 0 0 1px rgba(228,28,38,0.3);
+    box-shadow: 0 20px 60px rgba(228,28,38,0.3), 0 0 0 1px rgba(228,28,38,0.5);
   }
 
   .char-card:hover::before { opacity: 1; }
@@ -339,62 +367,75 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 5rem;
     position: relative;
     overflow: hidden;
+    background: #000;
   }
 
-  .char-portrait-bg {
+  .char-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(120%) brightness(0.8);
+    transition: filter 0.5s ease, transform 0.5s ease;
+  }
+
+  .char-card:hover .char-photo {
+    filter: grayscale(0%) contrast(110%) brightness(1);
+    transform: scale(1.05);
+  }
+
+  .char-overlay {
     position: absolute;
     inset: 0;
-  }
-
-  .char-emoji {
-    position: relative;
-    z-index: 2;
-    filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));
+    background: linear-gradient(to top, rgba(5,5,8,1) 0%, transparent 40%);
   }
 
   .char-info {
-    padding: 1.2rem 1rem;
+    padding: 1.5rem 1.2rem;
     border-top: 1px solid rgba(139,0,0,0.2);
+    position: relative;
+    z-index: 2;
+    background: rgba(5,5,8,0.95);
+    transform: translateZ(20px); /* 3D pop out */
   }
 
   .char-name {
     font-family: 'Libre Baskerville', serif;
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     color: var(--text-cream);
     font-weight: 700;
   }
 
   .char-alias {
     font-family: 'VT323', monospace;
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     color: var(--red);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    text-shadow: 0 0 6px var(--red);
-    margin-top: 0.15rem;
+    text-shadow: 0 0 6px rgba(228,28,38,0.5);
+    margin-top: 0.2rem;
   }
 
   .char-desc {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
-    margin-top: 0.5rem;
-    line-height: 1.5;
+    margin-top: 0.8rem;
+    line-height: 1.6;
     font-family: 'Special Elite', serif;
   }
 
   .char-power {
     display: inline-block;
-    margin-top: 0.6rem;
-    padding: 0.15rem 0.6rem;
+    margin-top: 1rem;
+    padding: 0.2rem 0.8rem;
     border: 1px solid rgba(139,0,0,0.5);
     font-family: 'VT323', monospace;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    background: rgba(139,0,0,0.1);
   }
 
   /* ── UPSIDE DOWN PORTAL ── */
@@ -402,18 +443,21 @@
     position: relative;
     padding: 0;
     overflow: hidden;
-    min-height: 60vh;
+    min-height: 80vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    border-top: 2px solid rgba(74,143,255,0.3);
+    border-bottom: 2px solid rgba(74,143,255,0.3);
   }
 
   .portal-container {
     position: relative;
-    width: 340px;
-    height: 340px;
+    width: 380px;
+    height: 380px;
     margin: 0 auto;
+    filter: drop-shadow(0 0 30px rgba(74,143,255,0.4));
   }
 
   .portal-ring {
@@ -424,13 +468,13 @@
   }
 
   .portal-ring:nth-child(1) {
-    border: 3px solid rgba(74,143,255,0.6);
+    border: 4px dashed rgba(74,143,255,0.6);
     box-shadow: 0 0 30px rgba(74,143,255,0.4), inset 0 0 30px rgba(74,143,255,0.2);
-    animation-duration: 6s;
+    animation-duration: 12s;
   }
 
   .portal-ring:nth-child(2) {
-    inset: 15px;
+    inset: 20px;
     border: 2px solid rgba(74,143,255,0.4);
     box-shadow: 0 0 20px rgba(74,143,255,0.3);
     animation-duration: 9s;
@@ -438,16 +482,16 @@
   }
 
   .portal-ring:nth-child(3) {
-    inset: 30px;
-    border: 1px solid rgba(74,143,255,0.3);
-    animation-duration: 12s;
+    inset: 40px;
+    border: 1px solid rgba(74,143,255,0.8);
+    animation-duration: 6s;
   }
 
   .portal-inner {
     position: absolute;
-    inset: 50px;
+    inset: 60px;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(10,20,60,0.95) 0%, rgba(26,58,106,0.7) 50%, transparent 80%);
+    background: radial-gradient(ellipse at center, #020510 0%, rgba(26,58,106,0.8) 60%, transparent 90%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -455,21 +499,23 @@
   }
 
   .portal-eye {
-    width: 60px; height: 60px;
+    width: 80px; height: 80px;
     border-radius: 50%;
-    background: radial-gradient(circle, #fff 0%, #88aaff 30%, #2244cc 60%, #0a0a30 100%);
-    box-shadow: 0 0 30px rgba(74,143,255,0.8), 0 0 60px rgba(74,143,255,0.4);
+    background: radial-gradient(circle, #fff 0%, #88aaff 20%, #1a3a6a 60%, #000 100%);
+    box-shadow: 0 0 40px rgba(74,143,255,0.9), 0 0 80px rgba(74,143,255,0.5);
     animation: eyeGlow 3s ease-in-out infinite;
   }
 
   @keyframes portalSpin { to { transform: rotate(360deg); } }
-  @keyframes portalPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
-  @keyframes eyeGlow { 0%,100%{box-shadow:0 0 30px rgba(74,143,255,0.8),0 0 60px rgba(74,143,255,0.4)} 50%{box-shadow:0 0 50px rgba(74,143,255,1),0 0 100px rgba(74,143,255,0.6)} }
+  @keyframes portalPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  @keyframes eyeGlow { 0%,100%{box-shadow:0 0 40px rgba(74,143,255,0.9),0 0 80px rgba(74,143,255,0.5)} 50%{box-shadow:0 0 60px rgba(74,143,255,1),0 0 120px rgba(74,143,255,0.7)} }
 
   .upside-down-bg {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, var(--darker) 0%, rgba(10,20,50,0.6) 40%, rgba(26,58,106,0.3) 60%, var(--darker) 100%);
+    background: 
+      url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)" opacity="0.08"/%3E%3C/svg%3E'),
+      linear-gradient(180deg, var(--darker) 0%, rgba(10,20,50,0.8) 40%, rgba(26,58,106,0.4) 60%, var(--darker) 100%);
     pointer-events: none;
   }
 
@@ -477,36 +523,27 @@
     position: relative;
     z-index: 2;
     text-align: center;
-    padding: 4rem 2rem;
-    max-width: 700px;
+    padding: 6rem 2rem;
+    max-width: 800px;
     margin: 0 auto;
-  }
-
-  /* ── VINES ── */
-  .vine-svg {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    opacity: 0.35;
   }
 
   /* ── VILLAINS ── */
   .villains-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2.5rem;
     margin-top: 3rem;
   }
 
   .villain-card {
     position: relative;
-    padding: 2rem;
     border: 1px solid rgba(139,0,0,0.4);
-    background: linear-gradient(135deg, rgba(20,5,5,0.95) 0%, rgba(5,5,8,0.98) 100%);
+    background: #050508;
     overflow: hidden;
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    display: flex;
+    flex-direction: column;
   }
 
   .villain-card::after {
@@ -514,131 +551,145 @@
     position: absolute;
     top: -50%; left: -50%;
     width: 200%; height: 200%;
-    background: conic-gradient(transparent 20%, rgba(139,0,0,0.05) 40%, transparent 60%);
-    animation: villainRotate 12s linear infinite;
+    background: conic-gradient(transparent 20%, rgba(139,0,0,0.1) 40%, transparent 60%);
+    animation: villainRotate 15s linear infinite;
+    pointer-events: none;
   }
 
   .villain-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 60px rgba(139,0,0,0.4), 0 0 0 1px rgba(228,28,38,0.4);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(139,0,0,0.6), 0 0 0 1px var(--red);
+    border-color: var(--red);
   }
 
   @keyframes villainRotate { to { transform: rotate(360deg); } }
 
-  .villain-icon {
-    font-size: 3.5rem;
-    margin-bottom: 1rem;
-    display: block;
+  .villain-img-container {
+    width: 100%;
+    height: 220px;
     position: relative;
-    z-index: 1;
-    animation: villainFloat 4s ease-in-out infinite;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(139,0,0,0.3);
   }
 
-  @keyframes villainFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .villain-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(100%) hue-rotate(320deg) saturate(200%) brightness(0.6) contrast(1.5);
+    transition: filter 0.5s, transform 0.5s;
+  }
+
+  .villain-card:hover .villain-photo {
+    filter: sepia(50%) hue-rotate(320deg) saturate(150%) brightness(0.9) contrast(1.2);
+    transform: scale(1.08);
+  }
+
+  .villain-info {
+    padding: 2rem;
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(to bottom, transparent, rgba(5,5,8,1) 20%);
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
 
   .villain-name {
     font-family: 'Libre Baskerville', serif;
-    font-size: 1.5rem;
+    font-size: 1.8rem;
     color: var(--red);
     text-shadow: 0 0 15px rgba(228,28,38,0.5);
-    position: relative;
-    z-index: 1;
   }
 
   .villain-aka {
     font-family: 'VT323', monospace;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: var(--text-muted);
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    margin-top: 0.2rem;
-    position: relative;
-    z-index: 1;
+    margin-top: 0.4rem;
   }
 
   .villain-desc {
-    margin-top: 1rem;
-    font-size: 0.85rem;
+    margin-top: 1.2rem;
+    font-size: 0.9rem;
     color: var(--text-muted);
     line-height: 1.7;
-    position: relative;
-    z-index: 1;
+    flex-grow: 1;
   }
 
   .threat-level {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    position: relative;
-    z-index: 1;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed rgba(139,0,0,0.3);
   }
 
   .threat-label {
     font-family: 'VT323', monospace;
-    font-size: 0.8rem;
-    color: var(--text-muted);
+    font-size: 0.9rem;
+    color: var(--red);
     letter-spacing: 0.2em;
     text-transform: uppercase;
   }
 
   .threat-bars {
     display: flex;
-    gap: 3px;
+    gap: 4px;
   }
 
   .threat-bar {
-    width: 18px;
-    height: 8px;
-    background: rgba(139,0,0,0.2);
-    border: 1px solid rgba(139,0,0,0.3);
+    width: 20px;
+    height: 10px;
+    background: rgba(139,0,0,0.15);
+    border: 1px solid rgba(139,0,0,0.4);
   }
 
   .threat-bar.filled {
     background: var(--red);
-    box-shadow: 0 0 5px var(--red);
+    box-shadow: 0 0 8px var(--red);
+    border-color: #ff5555;
   }
 
   /* ── HAWKINS LAB ── */
   .lab-terminal {
-    background: rgba(0,20,0,0.4);
-    border: 1px solid rgba(0,200,0,0.2);
-    padding: 2rem;
+    background: #020804;
+    border: 2px solid #005522;
+    padding: 2.5rem;
     font-family: 'VT323', monospace;
-    font-size: 1rem;
-    color: #00cc44;
+    font-size: 1.1rem;
+    color: #00ff55;
     line-height: 1.8;
     position: relative;
-    max-width: 700px;
+    max-width: 800px;
     margin: 3rem auto 0;
+    box-shadow: inset 0 0 30px rgba(0,255,85,0.1), 0 0 20px rgba(0,255,85,0.05);
   }
 
   .lab-terminal::before {
-    content: 'HAWKINS NAT. LAB // MK-ULTRA-X // CLASSIFIED';
+    content: 'HAWKINS NAT. LAB // MK-ULTRA-X // CLASSIFIED // DEPT OF ENERGY';
     display: block;
-    color: #008822;
-    font-size: 0.8rem;
+    color: #00aa33;
+    font-size: 0.9rem;
     letter-spacing: 0.2em;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid rgba(0,200,0,0.2);
-    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0,255,85,0.3);
+    padding-bottom: 0.8rem;
   }
 
   .terminal-cursor {
     display: inline-block;
-    width: 10px;
-    height: 1.1em;
-    background: #00cc44;
+    width: 12px;
+    height: 1.2em;
+    background: #00ff55;
     vertical-align: text-bottom;
     animation: blink 1s step-end infinite;
   }
 
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-
-  .terminal-line {
-    display: block;
-    animation: typeIn 0.05s steps(1) both;
-  }
 
   /* ── SEASONS TIMELINE ── */
   .timeline {
@@ -653,31 +704,36 @@
     position: absolute;
     left: 1.1rem;
     top: 0; bottom: 0;
-    width: 2px;
-    background: linear-gradient(to bottom, transparent, var(--red) 10%, var(--red) 90%, transparent);
-    box-shadow: 0 0 10px var(--red);
+    width: 3px;
+    background: linear-gradient(to bottom, transparent, var(--red) 5%, var(--red) 95%, transparent);
+    box-shadow: 0 0 15px var(--red);
   }
 
   .timeline-item {
     position: relative;
-    margin-bottom: 3rem;
-    padding-left: 1.5rem;
+    margin-bottom: 4rem;
+    padding-left: 2rem;
   }
 
   .timeline-dot {
     position: absolute;
-    left: -2.4rem;
+    left: -2.7rem;
     top: 0.3rem;
-    width: 14px; height: 14px;
+    width: 18px; height: 18px;
     border-radius: 50%;
+    background: #050508;
+    border: 3px solid var(--red);
+    box-shadow: 0 0 15px var(--red), inset 0 0 5px var(--red);
+    transition: background 0.3s;
+  }
+  
+  .timeline-item:hover .timeline-dot {
     background: var(--red);
-    box-shadow: 0 0 12px var(--red), 0 0 24px rgba(228,28,38,0.4);
-    border: 2px solid var(--darker);
   }
 
   .timeline-year {
     font-family: 'VT323', monospace;
-    font-size: 0.85rem;
+    font-size: 1rem;
     color: var(--red);
     letter-spacing: 0.3em;
     text-shadow: 0 0 8px var(--red);
@@ -686,74 +742,46 @@
 
   .timeline-season {
     font-family: 'Libre Baskerville', serif;
-    font-size: 1.3rem;
+    font-size: 1.6rem;
     color: var(--text-cream);
-    margin-top: 0.2rem;
+    margin-top: 0.4rem;
   }
 
   .timeline-summary {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     color: var(--text-muted);
-    margin-top: 0.5rem;
-    line-height: 1.7;
-    max-width: 600px;
-  }
-
-  .timeline-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     margin-top: 0.8rem;
-  }
-
-  .tag {
-    padding: 0.15rem 0.6rem;
-    border: 1px solid rgba(139,0,0,0.4);
-    font-family: 'VT323', monospace;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    line-height: 1.8;
+    max-width: 700px;
   }
 
   /* ── MORSE CODE / WILL'S WALL ── */
   .alphabet-wall {
-    background: linear-gradient(135deg, rgba(40,15,5,0.6), rgba(5,5,8,0.9));
-    border: 1px solid rgba(139,0,0,0.3);
-    padding: 2rem;
-    max-width: 800px;
+    background: linear-gradient(135deg, rgba(40,15,5,0.8), rgba(5,5,8,0.95)), url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+    border: 1px solid rgba(139,0,0,0.5);
+    padding: 3rem;
+    max-width: 900px;
     margin: 3rem auto 0;
     position: relative;
-    overflow: hidden;
-  }
-
-  .alphabet-wall::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 30px,
-      rgba(139,0,0,0.04) 30px,
-      rgba(139,0,0,0.04) 31px
-    );
-    pointer-events: none;
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
   }
 
   .wall-title {
     font-family: 'VT323', monospace;
-    font-size: 0.8rem;
+    font-size: 1rem;
     color: var(--text-muted);
     letter-spacing: 0.3em;
     text-transform: uppercase;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+    text-align: center;
+    border-bottom: 1px dashed rgba(139,0,0,0.3);
+    padding-bottom: 1rem;
   }
 
   .alphabet-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 1.5rem 1rem;
     position: relative;
     z-index: 1;
   }
@@ -764,215 +792,229 @@
   }
 
   .letter-char {
-    font-family: 'Libre Baskerville', serif;
-    font-size: 1.4rem;
-    color: var(--text-cream);
-    opacity: 0.7;
+    font-family: 'Special Elite', serif;
+    font-size: 1.6rem;
+    color: rgba(232, 223, 200, 0.4);
     transition: all 0.2s;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 1px rgba(0,0,0,0.8);
   }
 
   .letter-light {
-    width: 10px; height: 10px;
+    width: 14px; height: 14px;
     border-radius: 50%;
-    margin: 0.2rem auto 0;
-    background: rgba(255,255,255,0.1);
+    margin: 0.5rem auto 0;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,0,0,0.5);
     transition: all 0.2s;
   }
 
   .letter-cell.active .letter-char {
     color: #fff;
     opacity: 1;
-    text-shadow: 0 0 15px currentColor;
+    text-shadow: 0 0 10px currentColor;
   }
 
   .letter-cell.active .letter-light {
-    animation: lightOn 0.15s ease forwards;
+    animation: lightOn 0.1s ease forwards;
   }
 
   @keyframes lightOn {
-    to { background: var(--bulb-color, #ffee88); box-shadow: 0 0 8px var(--bulb-color, #ffee88), 0 0 16px var(--bulb-color, #ffee88); }
+    to { 
+      background: var(--bulb-color, #ffee88); 
+      box-shadow: 0 0 15px var(--bulb-color, #ffee88), 0 0 30px var(--bulb-color, #ffee88); 
+      border-color: transparent;
+    }
   }
 
   .message-input-area {
     display: flex;
     gap: 1rem;
-    margin-top: 1.5rem;
+    margin-top: 3rem;
     flex-wrap: wrap;
+    justify-content: center;
   }
 
   .message-input {
     flex: 1;
-    min-width: 200px;
-    padding: 0.6rem 1rem;
-    background: rgba(0,0,0,0.5);
-    border: 1px solid rgba(139,0,0,0.4);
+    max-width: 400px;
+    padding: 0.8rem 1.2rem;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(139,0,0,0.6);
     color: var(--text-cream);
     font-family: 'Special Elite', serif;
-    font-size: 1rem;
+    font-size: 1.1rem;
     outline: none;
-    transition: border-color 0.3s;
+    transition: border-color 0.3s, box-shadow 0.3s;
   }
 
-  .message-input:focus { border-color: var(--red); box-shadow: 0 0 10px rgba(228,28,38,0.2); }
+  .message-input:focus { border-color: var(--red); box-shadow: 0 0 15px rgba(228,28,38,0.3); }
 
   .message-btn {
-    padding: 0.6rem 1.5rem;
+    padding: 0.8rem 2rem;
     background: var(--deep-red);
     border: 1px solid var(--red);
     color: var(--text-cream);
     font-family: 'VT323', monospace;
-    font-size: 1rem;
+    font-size: 1.2rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    cursor: pointer;
+    cursor: crosshair;
     transition: all 0.3s;
   }
 
   .message-btn:hover {
     background: var(--red);
-    box-shadow: 0 0 20px rgba(228,28,38,0.4);
+    box-shadow: 0 0 20px rgba(228,28,38,0.5);
   }
 
   .secret-message-display {
-    margin-top: 1rem;
+    margin-top: 1.5rem;
     font-family: 'VT323', monospace;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     color: var(--red);
     letter-spacing: 0.3em;
     min-height: 2rem;
     text-shadow: 0 0 8px var(--red);
+    text-align: center;
   }
 
-  /* ── QUOTES ── */
-  .quotes-section {
-    max-width: 900px;
-    margin: 0 auto;
+  /* ── CASSETTE PLAYER (DECORATIVE UI) ── */
+  .cassette-player {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 200px;
+    background: #111;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 10px;
+    z-index: 1000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 2px 5px rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-
-  .quote-card {
+  
+  .cassette-window {
+    height: 60px;
+    background: #222;
+    border: 1px inset #000;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 15px;
     position: relative;
-    padding: 2rem 2rem 2rem 3rem;
-    margin-bottom: 2rem;
-    border-left: 3px solid var(--red);
-    background: linear-gradient(90deg, rgba(139,0,0,0.08), transparent);
-    box-shadow: inset 0 0 30px rgba(139,0,0,0.05);
+    overflow: hidden;
   }
-
-  .quote-card::before {
-    content: '"';
+  
+  .cassette-spool {
+    width: 30px;
+    height: 30px;
+    background: #111;
+    border-radius: 50%;
+    border: 3px solid #ccc;
+    position: relative;
+  }
+  
+  .cassette-spool::after {
+    content: '';
     position: absolute;
-    top: -0.5rem;
-    left: 0.5rem;
-    font-family: 'Libre Baskerville', serif;
-    font-size: 4rem;
-    color: rgba(139,0,0,0.3);
-    line-height: 1;
+    inset: 2px;
+    background: repeating-conic-gradient(#ccc 0% 15%, transparent 15% 33%);
+    border-radius: 50%;
+    animation: spoolSpin 3s linear infinite;
+    animation-play-state: paused;
   }
-
-  .quote-text {
-    font-family: 'Libre Baskerville', serif;
-    font-size: 1.1rem;
-    font-style: italic;
-    color: var(--text-cream);
-    line-height: 1.7;
+  
+  .cassette-tape {
+    position: absolute;
+    bottom: 5px;
+    left: 10px;
+    right: 10px;
+    height: 15px;
+    background: #050505;
+    border-radius: 20px;
   }
-
-  .quote-author {
+  
+  .cassette-controls {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .c-btn {
+    flex: 1;
+    margin: 0 2px;
+    background: #333;
+    border: 1px solid #111;
+    border-bottom: 3px solid #000;
+    color: #888;
+    font-size: 10px;
+    padding: 5px 0;
+    cursor: pointer;
     font-family: 'VT323', monospace;
-    font-size: 0.85rem;
-    color: var(--red);
-    letter-spacing: 0.2em;
     text-transform: uppercase;
-    margin-top: 0.8rem;
-    text-shadow: 0 0 6px var(--red);
   }
+  
+  .c-btn:active {
+    border-bottom: 1px solid #000;
+    transform: translateY(2px);
+  }
+  
+  .c-btn.playing { color: #00ff55; text-shadow: 0 0 5px #00ff55; }
+
+  @keyframes spoolSpin { 100% { transform: rotate(360deg); } }
 
   /* ── FOOTER ── */
   footer {
     text-align: center;
-    padding: 3rem 2rem;
-    border-top: 1px solid rgba(139,0,0,0.2);
-    background: linear-gradient(to top, rgba(139,0,0,0.05), transparent);
+    padding: 4rem 2rem;
+    border-top: 1px solid rgba(139,0,0,0.3);
+    background: linear-gradient(to top, rgba(20,0,0,0.8), var(--darker));
+    position: relative;
+    z-index: 5;
   }
 
   .footer-logo {
     font-family: 'Libre Baskerville', serif;
-    font-size: 2rem;
+    font-size: 2.5rem;
     color: var(--red);
-    text-shadow: 0 0 15px rgba(228,28,38,0.5);
+    text-shadow: 0 0 20px rgba(228,28,38,0.6);
     display: block;
     margin-bottom: 1rem;
   }
 
   .footer-text {
     font-family: 'VT323', monospace;
-    font-size: 0.9rem;
+    font-size: 1rem;
     color: var(--text-muted);
     letter-spacing: 0.2em;
     text-transform: uppercase;
   }
 
-  .footer-disclaimer {
-    margin-top: 1.5rem;
-    font-size: 0.7rem;
-    color: rgba(154,138,106,0.4);
-    font-family: 'Special Elite', serif;
-  }
-
-  /* ── GLITCH EFFECT ── */
-  .glitch {
-    position: relative;
-  }
-
-  .glitch:hover::before,
-  .glitch:hover::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-  }
-
-  .glitch:hover::before {
-    color: #ff0044;
-    clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
-    transform: translateX(-3px);
-    animation: glitchA 0.4s steps(2) infinite;
-  }
-
-  .glitch:hover::after {
-    color: #0044ff;
-    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
-    transform: translateX(3px);
-    animation: glitchB 0.4s steps(2) infinite;
-  }
-
-  @keyframes glitchA { 0%{clip-path:polygon(0 30%,100% 30%,100% 50%,0 50%)} 50%{clip-path:polygon(0 10%,100% 10%,100% 40%,0 40%)} }
-  @keyframes glitchB { 0%{clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%)} 50%{clip-path:polygon(0 70%,100% 70%,100% 90%,0 90%)} }
-
   /* ── RESPONSIVE ── */
   @media (max-width: 768px) {
     .nav-links { display: none; }
-    .characters-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+    .characters-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     .villains-grid { grid-template-columns: 1fr; }
-    .portal-container { width: 240px; height: 240px; }
+    .cassette-player { display: none; }
   }
 </style>
 </head>
-<body>
+<body class="crt">
 
-<!-- NAV -->
 <nav>
   <div class="nav-logo">⊘ Hawkins</div>
   <ul class="nav-links">
     <li><a href="#characters">Characters</a></li>
     <li><a href="#upside-down">Upside Down</a></li>
     <li><a href="#villains">Threats</a></li>
-    <li><a href="#seasons">Seasons</a></li>
+    <li><a href="#lab">Lab Files</a></li>
     <li><a href="#communicate">Communicate</a></li>
   </ul>
 </nav>
 
-<!-- HERO -->
 <div id="hero">
   <div class="hero-bg"></div>
   <canvas id="particles-canvas"></canvas>
@@ -989,23 +1031,9 @@
   </div>
 </div>
 
-<!-- LIGHTS -->
-<div class="lights-strip">
-  <div class="light-bulb r"></div><div class="light-bulb g"></div><div class="light-bulb b"></div>
-  <div class="light-bulb y"></div><div class="light-bulb w"></div><div class="light-bulb o"></div>
-  <div class="light-bulb r"></div><div class="light-bulb b"></div><div class="light-bulb g"></div>
-  <div class="light-bulb y"></div><div class="light-bulb r"></div><div class="light-bulb w"></div>
-  <div class="light-bulb b"></div><div class="light-bulb o"></div><div class="light-bulb g"></div>
-  <div class="light-bulb r"></div><div class="light-bulb y"></div><div class="light-bulb b"></div>
-  <div class="light-bulb w"></div><div class="light-bulb r"></div><div class="light-bulb g"></div>
-  <div class="light-bulb o"></div><div class="light-bulb b"></div><div class="light-bulb y"></div>
-  <div class="light-bulb r"></div><div class="light-bulb w"></div><div class="light-bulb g"></div>
-</div>
-
-<!-- CHARACTERS -->
 <section id="characters">
   <div class="section-header">
-    <span class="section-label">// People of Hawkins</span>
+    <span class="section-label">// Subject Files: Confidential</span>
     <h2 class="section-title">The Party & Beyond</h2>
     <div class="section-divider"></div>
   </div>
@@ -1013,29 +1041,14 @@
   <div class="characters-grid" id="chars-grid"></div>
 </section>
 
-<!-- UPSIDE DOWN -->
-<div class="upside-down-section" id="upside-down" style="min-height:80vh;position:relative;overflow:hidden;">
+<div class="upside-down-section" id="upside-down">
   <div class="upside-down-bg"></div>
 
-  <svg class="vine-svg" viewBox="0 0 1400 600" preserveAspectRatio="xMidYMid slice">
-    <g stroke="#1a3a12" stroke-width="1.5" fill="none" opacity="0.7">
+  <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0.25;" viewBox="0 0 1400 600" preserveAspectRatio="xMidYMid slice">
+    <g stroke="#1a3a12" stroke-width="2" fill="none">
       <path d="M0,600 Q100,400 200,300 Q300,200 400,250 Q500,300 550,200 Q600,100 700,150"/>
       <path d="M1400,600 Q1300,400 1200,320 Q1100,240 1000,270 Q900,300 850,180 Q800,60 700,150"/>
-      <path d="M200,600 Q250,500 280,400 Q310,300 350,350"/>
-      <path d="M1200,600 Q1150,480 1120,380 Q1090,280 1050,330"/>
-      <path d="M50,600 Q80,520 120,460 Q160,400 190,430"/>
-      <path d="M700,600 Q680,500 660,440 Q640,380 700,350 Q760,320 740,270"/>
-      <!-- small offshoots -->
-      <path d="M300,320 Q320,290 340,310"/>
-      <path d="M440,230 Q460,210 450,240"/>
-      <path d="M900,220 Q920,200 910,230"/>
-      <path d="M1100,290 Q1080,270 1090,300"/>
     </g>
-    <!-- spore particles -->
-    <circle cx="350" cy="280" r="2" fill="#4a8fff" opacity="0.4"><animate attributeName="cy" from="280" to="100" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.4" to="0" dur="6s" repeatCount="indefinite"/></circle>
-    <circle cx="700" cy="300" r="1.5" fill="#4a8fff" opacity="0.5"><animate attributeName="cy" from="300" to="80" dur="8s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.5" to="0" dur="8s" repeatCount="indefinite"/></circle>
-    <circle cx="1050" cy="260" r="2" fill="#4a8fff" opacity="0.3"><animate attributeName="cy" from="260" to="60" dur="7s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.3" to="0" dur="7s" repeatCount="indefinite"/></circle>
-    <circle cx="200" cy="400" r="1" fill="#8aff8a" opacity="0.3"><animate attributeName="cy" from="400" to="150" dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.3" to="0" dur="9s" repeatCount="indefinite"/></circle>
   </svg>
 
   <div class="ud-content">
@@ -1043,7 +1056,7 @@
     <h2 class="section-title">The Upside Down</h2>
     <div class="section-divider"></div>
 
-    <div class="portal-container" style="margin:2rem auto;">
+    <div class="portal-container" style="margin:3rem auto;">
       <div class="portal-ring"></div>
       <div class="portal-ring"></div>
       <div class="portal-ring"></div>
@@ -1052,31 +1065,15 @@
       </div>
     </div>
 
-    <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.8;margin-top:2rem;max-width:500px;margin-left:auto;margin-right:auto;">
+    <p style="font-size:1rem;color:#b0c4de;line-height:1.8;margin-top:2rem;text-shadow: 0 0 10px rgba(0,0,0,0.8);">
       A dark reflection of Hawkins, Indiana — frozen in time, blanketed in toxic spores, and ruled by the terrifying Hive Mind. Every tree, every building exists in perfect dark symmetry with our world. The air itself is poisonous. And it is alive.
     </p>
-
-    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;">
-      <div style="padding:0.8rem 1.5rem;border:1px solid rgba(74,143,255,0.3);background:rgba(26,58,106,0.2);text-align:center;">
-        <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--upside-glow);text-shadow:0 0 10px var(--upside-glow)">−21°C</div>
-        <div style="font-family:'VT323',monospace;font-size:0.7rem;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:0.2rem">Avg. Temp</div>
-      </div>
-      <div style="padding:0.8rem 1.5rem;border:1px solid rgba(74,143,255,0.3);background:rgba(26,58,106,0.2);text-align:center;">
-        <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--upside-glow);text-shadow:0 0 10px var(--upside-glow)">∞</div>
-        <div style="font-family:'VT323',monospace;font-size:0.7rem;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:0.2rem">Mind Flayer Reach</div>
-      </div>
-      <div style="padding:0.8rem 1.5rem;border:1px solid rgba(74,143,255,0.3);background:rgba(26,58,106,0.2);text-align:center;">
-        <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--upside-glow);text-shadow:0 0 10px var(--upside-glow)">0%</div>
-        <div style="font-family:'VT323',monospace;font-size:0.7rem;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:0.2rem">Survival Rate</div>
-      </div>
-    </div>
   </div>
 </div>
 
-<!-- VILLAINS -->
-<section id="villains" style="max-width:1400px;margin:0 auto;padding:6rem 2rem;">
+<section id="villains">
   <div class="section-header">
-    <span class="section-label">// Threat Assessment</span>
+    <span class="section-label">// Threat Assessment: Extreme</span>
     <h2 class="section-title">The Enemies</h2>
     <div class="section-divider"></div>
   </div>
@@ -1084,147 +1081,121 @@
   <div class="villains-grid" id="villains-grid"></div>
 </section>
 
-<!-- HAWKINS LAB TERMINAL -->
-<section style="max-width:1400px;margin:0 auto;padding:4rem 2rem;" id="lab">
+<section id="lab">
   <div class="section-header">
-    <span class="section-label">// Hawkins National Laboratory</span>
-    <h2 class="section-title">MK-Ultra Files</h2>
+    <span class="section-label">// Dept of Energy</span>
+    <h2 class="section-title">Terminal Access</h2>
     <div class="section-divider"></div>
   </div>
 
   <div class="lab-terminal" id="terminal-output"></div>
 </section>
 
-<!-- SEASONS TIMELINE -->
-<section id="seasons" style="max-width:1400px;margin:0 auto;padding:6rem 2rem;">
+<section id="seasons">
   <div class="section-header">
-    <span class="section-label">// Story So Far</span>
-    <h2 class="section-title">Season by Season</h2>
+    <span class="section-label">// Incident Logs</span>
+    <h2 class="section-title">Timeline of Events</h2>
     <div class="section-divider"></div>
   </div>
 
   <div class="timeline" id="timeline"></div>
 </section>
 
-<!-- WILL'S WALL — INTERACTIVE -->
-<section id="communicate" style="max-width:1400px;margin:0 auto;padding:6rem 2rem;">
+<section id="communicate">
   <div class="section-header">
-    <span class="section-label">// Joyce Byers' Communication System</span>
+    <span class="section-label">// Frequency Intercept</span>
     <h2 class="section-title">Send a Message</h2>
     <div class="section-divider"></div>
-    <p style="font-size:0.85rem;color:var(--text-muted);max-width:400px;margin:1rem auto 0;">Type a message and watch the lights spell it out — just like Will did from the Upside Down.</p>
+    <p style="font-size:0.95rem;color:var(--text-muted);max-width:500px;margin:1.5rem auto 0;line-height:1.6;">Type a message and watch the lights spell it out — just like Will did to speak through the dimensions.</p>
   </div>
 
   <div class="alphabet-wall">
-    <div class="wall-title">// Joyce Byers' Wall — Hawkins, Indiana — 1983</div>
+    <div class="wall-title">// Joyce Byers' Living Room — Nov 1983</div>
     <div class="alphabet-grid" id="alphabet-grid"></div>
     <div class="message-input-area">
-      <input class="message-input" id="msg-input" type="text" maxlength="40" placeholder="Type your message from the Upside Down...">
+      <input class="message-input" id="msg-input" type="text" maxlength="40" placeholder="Type message... (e.g. R U N)">
       <button class="message-btn" onclick="playMessage()">Transmit</button>
     </div>
     <div class="secret-message-display" id="secret-display"></div>
   </div>
 </section>
 
-<!-- QUOTES -->
-<section style="max-width:1000px;margin:0 auto;padding:6rem 2rem;">
-  <div class="section-header">
-    <span class="section-label">// Words from Hawkins</span>
-    <h2 class="section-title">Iconic Lines</h2>
-    <div class="section-divider"></div>
+<div class="cassette-player">
+  <div style="text-align:center; color:#888; font-size:10px; font-family:'VT323'; margin-bottom:2px;">SONY WALKMAN</div>
+  <div class="cassette-window">
+    <div class="cassette-tape"></div>
+    <div class="cassette-spool" id="spool1"></div>
+    <div class="cassette-spool" id="spool2"></div>
   </div>
-  <div class="quotes-section" id="quotes-container"></div>
-</section>
+  <div class="cassette-controls">
+    <button class="c-btn" onclick="toggleTape(this)">▶ PLAY</button>
+    <button class="c-btn">■ STOP</button>
+  </div>
+</div>
 
-<!-- FOOTER -->
 <footer>
   <span class="footer-logo">Stranger Things</span>
-  <p class="footer-text">Hawkins, Indiana · Est. 1983 · Population: Mostly Alive</p>
-  <div class="lights-strip" style="max-width:400px;margin:1.5rem auto;justify-content:center;">
+  <p class="footer-text">Hawkins, Indiana · Est. 1983</p>
+  <div class="lights-strip" style="max-width:500px;margin:2rem auto;justify-content:center;background:transparent;box-shadow:none;border:none;">
     <div class="light-bulb r"></div><div class="light-bulb g"></div><div class="light-bulb b"></div>
     <div class="light-bulb y"></div><div class="light-bulb w"></div><div class="light-bulb o"></div>
-    <div class="light-bulb r"></div><div class="light-bulb g"></div><div class="light-bulb b"></div>
   </div>
-  <p class="footer-disclaimer">A fan tribute. Stranger Things is a trademark of Netflix / The Duffer Brothers. This site is non-commercial and made with ❤ and fear.</p>
 </footer>
 
 <script>
-/* ─── DATA ─── */
+/* ─── DATA WITH PHOTOS (PLACEHOLDERS STYLED AS LAB FILES) ─── */
+// Replaced emojis with styled placeholder images referencing the character names.
+// You can replace the 'img' URLs with direct links to actual actor photos.
 const characters = [
-  { name: "Eleven", alias: "Jane Hopper · 011", emoji: "⚡", bg: "linear-gradient(160deg,#3a0a0a,#0a0a2a)", power: "Psychokinesis", desc: "Escaped test subject with terrifying telekinetic and psychic abilities. Closes gates. Finds people. Fights monsters." },
-  { name: "Mike Wheeler", alias: "The Heart", emoji: "📻", bg: "linear-gradient(160deg,#0a1a3a,#050508)", power: "Leadership", desc: "Fiercely loyal Dungeon Master and leader of the Party. Will do anything for Eleven and his friends." },
-  { name: "Dustin Henderson", alias: "The Brains", emoji: "🎤", bg: "linear-gradient(160deg,#0a2a0a,#050508)", power: "Intellect", desc: "The Party's resident genius. Tamed a baby Demogorgon, built a radio tower for love, and never lost his optimism." },
-  { name: "Lucas Sinclair", alias: "The Muscle", emoji: "🪃", bg: "linear-gradient(160deg,#1a1a0a,#050508)", power: "Slingshot Precision", desc: "The pragmatic and loyal friend. Level-headed in crisis and the first to question the impossible — then fight it anyway." },
-  { name: "Will Byers", alias: "The Wise", emoji: "🎨", bg: "linear-gradient(160deg,#0a1a2a,#050508)", power: "Hive Sense", desc: "Survivor of the Upside Down. Possessed by the Mind Flayer. His connection to the dark dimension never fully severed." },
-  { name: "Jim Hopper", alias: "Chief Hopper", emoji: "🔦", bg: "linear-gradient(160deg,#2a1a0a,#050508)", power: "Tenacity", desc: "Hawkins' gruff Police Chief. Lost a daughter, found another. Sacrifices everything — repeatedly — for those he loves." },
-  { name: "Joyce Byers", alias: "The Believer", emoji: "🧩", bg: "linear-gradient(160deg,#1a0a2a,#050508)", power: "Mother's Instinct", desc: "Never gave up on Will when the whole town had. Built a communication wall. Moved mountains and cities for her sons." },
-  { name: "Max Mayfield", alias: "Madmax", emoji: "🛹", bg: "linear-gradient(160deg,#2a0a1a,#050508)", power: "Running Away", desc: "Fearless skater girl with a troubled home life. Faced Vecna with Kate Bush and iron willpower." },
-  { name: "Steve Harrington", alias: "The Babysitter", emoji: "🏏", bg: "linear-gradient(160deg,#0a2a1a,#050508)", power: "The Bat", desc: "Once a self-absorbed jock, now Hawkins' most reliable monster-fighter and accidental nanny. The hair, though — iconic." },
-  { name: "Robin Buckley", alias: "The Analyst", emoji: "🧇", bg: "linear-gradient(160deg,#0a0a2a,#050508)", power: "Codebreaking", desc: "Sharp-tongued Scoops Ahoy employee who cracked a Russian code. Brave, brilliant, and utterly unimpressed by danger." },
-  { name: "Nancy Wheeler", alias: "The Fighter", emoji: "🔫", bg: "linear-gradient(160deg,#1a2a0a,#050508)", power: "Journalism + Guns", desc: "She went from scared teenager to monster-hunting investigative journalist. Arms herself. Always shows up." },
-  { name: "Jonathan Byers", alias: "The Photographer", emoji: "📷", bg: "linear-gradient(160deg,#2a2a0a,#050508)", power: "Observation", desc: "Quiet, artistic, fiercely protective of Will and Joyce. His camera captured things no one was meant to see." },
-  { name: "Billy Hargrove", alias: "The Antagonist", emoji: "🌊", bg: "linear-gradient(160deg,#1a0a0a,#050508)", power: "Intimidation", desc: "Dangerous and deeply broken. Possessed by the Mind Flayer — but found his humanity in a single, devastating act." },
-  { name: "Eddie Munson", alias: "Hellfire Club", emoji: "🎸", bg: "linear-gradient(160deg,#0a1a0a,#050508)", power: "Shredding Guitar", desc: "Hawkins' most misunderstood metalhead. Died a hero to Vecna's bats, guitar in hand. Never ran away from a fight." },
+  { name: "Eleven", alias: "Jane Hopper · 011", img: "https://placehold.co/400x500/111/e41c26?text=011\nFILE&font=oswald", power: "Psychokinesis", desc: "Escaped test subject with terrifying telekinetic and psychic abilities." },
+  { name: "Mike Wheeler", alias: "The Heart", img: "https://placehold.co/400x500/111/fff?text=MIKE\nFILE&font=oswald", power: "Leadership", desc: "Fiercely loyal Dungeon Master and leader of the Party." },
+  { name: "Dustin Henderson", alias: "The Brains", img: "https://placehold.co/400x500/111/fff?text=DUSTIN\nFILE&font=oswald", power: "Intellect", desc: "The Party's resident genius. Tamed a baby Demogorgon." },
+  { name: "Lucas Sinclair", alias: "The Ranger", img: "https://placehold.co/400x500/111/fff?text=LUCAS\nFILE&font=oswald", power: "Slingshot Precision", desc: "The pragmatic and loyal friend. Level-headed in crisis." },
+  { name: "Will Byers", alias: "The Cleric", img: "https://placehold.co/400x500/111/fff?text=WILL\nFILE&font=oswald", power: "True Sight", desc: "Survivor of the Upside Down. His connection never fully severed." },
+  { name: "Jim Hopper", alias: "Chief of Police", img: "https://placehold.co/400x500/111/fff?text=HOPPER\nFILE&font=oswald", power: "Tenacity", desc: "Hawkins' gruff Police Chief. Sacrifices everything." },
+  { name: "Joyce Byers", alias: "The Believer", img: "https://placehold.co/400x500/111/fff?text=JOYCE\nFILE&font=oswald", power: "Intuition", desc: "Never gave up on Will when the whole town had." },
+  { name: "Max Mayfield", alias: "Madmax", img: "https://placehold.co/400x500/111/fff?text=MAX\nFILE&font=oswald", power: "Skater", desc: "Fearless skater girl who faced Vecna with iron willpower." },
+  { name: "Steve Harrington", alias: "The Babysitter", img: "https://placehold.co/400x500/111/fff?text=STEVE\nFILE&font=oswald", power: "The Bat", desc: "Hawkins' most reliable monster-fighter and accidental nanny." },
+  { name: "Nancy Wheeler", alias: "The Marksman", img: "https://placehold.co/400x500/111/fff?text=NANCY\nFILE&font=oswald", power: "Journalism + Guns", desc: "Monster-hunting investigative journalist. Always shows up." }
 ];
 
 const villains = [
-  { name: "The Demogorgon", aka: "Season 1 Threat", icon: "🌸", desc: "A predatory creature from the Upside Down with a flower-like maw instead of a face. Drawn to blood. Immune to conventional weapons. Hunts through walls as if they aren't there.", threat: 4 },
-  { name: "The Mind Flayer", aka: "Shadow Monster · The Hivemind", icon: "🕷️", desc: "A colossal interdimensional entity of pure malevolence. Controls every creature in the Upside Down as extensions of its singular will. It does not tire. It does not forgive. It remembers.", threat: 5 },
-  { name: "Vecna", aka: "Henry Creel · One · 001", icon: "🧠", desc: "The true intelligence behind the chaos. Once Hawkins Lab's first and most powerful test subject, now the architect of all suffering. He builds gates through trauma and preys on the broken.", threat: 5 },
-  { name: "The Demodogs", aka: "D'Artagnan · Pack Hunters", icon: "🐕", desc: "Adolescent Demogorgons that move in packs under the Mind Flayer's command. Fast, feral, and utterly merciless — like dogs crossed with every nightmare you've ever had.", threat: 3 },
-  { name: "The Demobats", aka: "Upside Down Fauna", icon: "🦇", desc: "Winged creatures of the Upside Down that swarm in enormous numbers. Each tail acts as a lash. Together they are a living storm. They answered Vecna's call and nearly claimed Eddie Munson.", threat: 3 },
-  { name: "Brenner / Dr. Martin", aka: "Papa", icon: "🧪", desc: "Hawkins Lab's cold, methodical director. He doesn't hunt with claws — he hunts with clipboards and procedures. The architect of Eleven's suffering, and the man who made a weapon of a child.", threat: 4 },
+  { name: "The Demogorgon", aka: "Subject: D-001", img: "https://placehold.co/600x400/0a0000/ff0000?text=CLASSIFIED\nDEMOGORGON&font=oswald", desc: "A predatory creature from the Upside Down drawn to blood.", threat: 4 },
+  { name: "The Mind Flayer", aka: "The Hivemind", img: "https://placehold.co/600x400/0a0000/ff0000?text=CLASSIFIED\nMINDFLAYER&font=oswald", desc: "A colossal interdimensional entity controlling the Upside Down.", threat: 5 },
+  { name: "Vecna", aka: "Subject: 001", img: "https://placehold.co/600x400/0a0000/ff0000?text=CLASSIFIED\nVECNA&font=oswald", desc: "The architect of all suffering who preys on the broken.", threat: 5 },
+  { name: "Dr. Martin Brenner", aka: "Papa", img: "https://placehold.co/600x400/0a0000/ff0000?text=CLASSIFIED\nBRENNER&font=oswald", desc: "Hawkins Lab's methodical director. The architect of Eleven's suffering.", threat: 4 }
 ];
 
 const seasons = [
-  { year: "November 1983", season: "Season 1 — The Vanishing of Will Byers", summary: "Twelve-year-old Will Byers disappears into the night. His friends discover a strange girl in the woods — Eleven — with shaved head and impossible powers. The Demogorgon stalks Hawkins. Joyce talks to her walls.", tags: ["Demogorgon", "Upside Down", "Eleven Escapes", "The Party Begins"] },
-  { year: "October–November 1984", season: "Season 2 — The Mind Flayer Awakens", summary: "Will is home but not alone — the Shadow Monster has infected him. A new gate has opened. Bob Newby, superhero, gives everything. Eleven finds her people. The Mind Flayer is introduced — and it is vast.", tags: ["Mind Flayer", "Demodogs", "Bob Newby", "Eleven & Hopper"] },
-  { year: "Summer 1985", season: "Season 3 — The Battle of Starcourt", summary: "Russians dig beneath Starcourt Mall to reopen the gate. The Mind Flayer builds a new body from Hawkins residents. Hopper and Joyce confront the Soviets. In the mall's final battle, the gate closes — and Hopper is gone.", tags: ["Starcourt Mall", "The Russians", "Scoops Ahoy", "Hopper 'Dies'"] },
-  { year: "March 1986", season: "Season 4 — Nightmare at Creel House", summary: "Vecna reveals himself — the true master. Eleven must recover her powers. Max faces her demons — literally. A guitar solo echoes through the Upside Down. The gate is torn open across all of Hawkins. The war begins.", tags: ["Vecna", "Creel House", "Kate Bush", "Eddie Munson", "Hellfire Club"] },
-];
-
-const quotes = [
-  { text: "Friends don't lie.", author: "Eleven" },
-  { text: "Mornings are for coffee and contemplation.", author: "Jim Hopper" },
-  { text: "She's our friend and she's crazy!", author: "Dustin Henderson" },
-  { text: "I am on a curiosity voyage, and I need my paddles to travel.", author: "Dustin Henderson" },
-  { text: "Will the real Will Byers please stand up?", author: "Will Byers, the Upside Down" },
-  { text: "DEMOGORGON!", author: "Dustin Henderson" },
-  { text: "You shouldn't like things because people tell you you're supposed to.", author: "Jonathan Byers" },
-  { text: "Master of Puppets is playing. Eddie Munson is shredding. The bats are watching.", author: "The Narrator (us)" },
+  { year: "November 1983", season: "Season 1 — The Vanishing of Will Byers", summary: "Will Byers disappears. A girl with powers arrives. The Demogorgon stalks Hawkins." },
+  { year: "October 1984", season: "Season 2 — The Mind Flayer Awakens", summary: "Will is infected by the Shadow Monster. The Mind Flayer is introduced." },
+  { year: "Summer 1985", season: "Season 3 — The Battle of Starcourt", summary: "Russians dig beneath the Mall. The Mind Flayer builds a flesh body." },
+  { year: "March 1986", season: "Season 4 — Nightmare at Creel House", summary: "Vecna reveals himself. Gates open across Hawkins. The war begins." }
 ];
 
 const terminalLines = [
   "SYSTEM BOOT... OK",
   "HAWKINS NAT. LAB // RESTRICTED ACCESS",
-  "",
   "> SUBJECT: JANE (011) — STATUS: ESCAPED",
   "> SUBJECT: HENRY (001) — STATUS: UNKNOWN / RECLASSIFIED",
   "> GATE STATUS: SEALED [TEMP]",
-  "",
   "> ORGANISM: DEMOGORGON — NEUTRALIZED",
   "> ORGANISM: MIND FLAYER — DORMANT? [UNCONFIRMED]",
   "> ORGANISM: VECNA — ACTIVE [CRITICAL]",
-  "",
-  "> PSYCH PROTOCOL MK-ULTRA-X: ACTIVE",
-  "> SENSORY DEPRIVATION TANK: OPERATIONAL",
-  "> HAWKINS POWER GRID: ANOMALOUS FLUCTUATIONS",
-  "",
   "> WARNING: THE GATE IS NOT FULLY CLOSED",
   "> WARNING: SPORE COUNT RISING",
-  "> WARNING: ████████████████████████",
-  "",
-  "> CLASSIFIED BEYOND THIS POINT_",
+  "> CLASSIFIED BEYOND THIS POINT_"
 ];
 
-/* ─── RENDER CHARACTERS ─── */
+/* ─── RENDER CHARACTERS (WITH 3D TILT EFFECT) ─── */
 const grid = document.getElementById('chars-grid');
 characters.forEach(c => {
   const card = document.createElement('div');
   card.className = 'char-card';
   card.innerHTML = `
-    <div class="char-portrait" style="background:${c.bg}">
-      <span class="char-emoji" style="font-size:5rem">${c.emoji}</span>
+    <div class="char-portrait">
+      <img src="${c.img}" class="char-photo" alt="${c.name}">
+      <div class="char-overlay"></div>
     </div>
     <div class="char-info">
       <div class="char-name">${c.name}</div>
@@ -1232,6 +1203,22 @@ characters.forEach(c => {
       <div class="char-desc">${c.desc}</div>
       <span class="char-power">${c.power}</span>
     </div>`;
+  
+  // 3D Parallax Hover Logic
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -10; 
+    const rotateY = ((x - centerX) / centerX) * 10;
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)`;
+  });
+
   grid.appendChild(card);
 });
 
@@ -1242,13 +1229,17 @@ villains.forEach(v => {
   card.className = 'villain-card';
   const bars = Array.from({length:5},(_,i)=>`<div class="threat-bar ${i<v.threat?'filled':''}"></div>`).join('');
   card.innerHTML = `
-    <span class="villain-icon">${v.icon}</span>
-    <div class="villain-name">${v.name}</div>
-    <div class="villain-aka">${v.aka}</div>
-    <div class="villain-desc">${v.desc}</div>
-    <div class="threat-level">
-      <span class="threat-label">Threat</span>
-      <div class="threat-bars">${bars}</div>
+    <div class="villain-img-container">
+      <img src="${v.img}" class="villain-photo" alt="${v.name}">
+    </div>
+    <div class="villain-info">
+      <div class="villain-name">${v.name}</div>
+      <div class="villain-aka">${v.aka}</div>
+      <div class="villain-desc">${v.desc}</div>
+      <div class="threat-level">
+        <span class="threat-label">Threat</span>
+        <div class="threat-bars">${bars}</div>
+      </div>
     </div>`;
   vGrid.appendChild(card);
 });
@@ -1271,16 +1262,15 @@ function typeTerminal() {
   const typeChar = () => {
     if (charIdx < text.length) {
       line.textContent += text[charIdx++];
-      setTimeout(typeChar, 18 + Math.random() * 25);
+      setTimeout(typeChar, 20 + Math.random() * 30);
     } else {
       lineIdx++;
-      setTimeout(typeTerminal, lineIdx < terminalLines.length && terminalLines[lineIdx] === '' ? 80 : 120);
+      setTimeout(typeTerminal, lineIdx < terminalLines.length && terminalLines[lineIdx].startsWith('>') ? 200 : 500);
     }
   };
   typeChar();
 }
 
-/* Start typing when terminal scrolls into view */
 const termObserver = new IntersectionObserver(entries => {
   if (entries[0].isIntersecting) { typeTerminal(); termObserver.disconnect(); }
 }, { threshold: 0.3 });
@@ -1291,35 +1281,24 @@ const timeline = document.getElementById('timeline');
 seasons.forEach(s => {
   const item = document.createElement('div');
   item.className = 'timeline-item';
-  const tags = s.tags.map(t=>`<span class="tag">${t}</span>`).join('');
   item.innerHTML = `
     <div class="timeline-dot"></div>
     <div class="timeline-year">${s.year}</div>
     <div class="timeline-season">${s.season}</div>
-    <div class="timeline-summary">${s.summary}</div>
-    <div class="timeline-tags">${tags}</div>`;
+    <div class="timeline-summary">${s.summary}</div>`;
   timeline.appendChild(item);
-});
-
-/* ─── RENDER QUOTES ─── */
-const qContainer = document.getElementById('quotes-container');
-quotes.forEach(q => {
-  const div = document.createElement('div');
-  div.className = 'quote-card';
-  div.innerHTML = `<div class="quote-text">${q.text}</div><div class="quote-author">— ${q.author}</div>`;
-  qContainer.appendChild(div);
 });
 
 /* ─── ALPHABET WALL ─── */
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const bulbColors = ['#ff4444','#44ff44','#4488ff','#ffee44','#ffe8cc','#ff8844'];
+const bulbColors = ['#ff4444','#44ff44','#4488ff','#ffee44','#ffe8cc','#ff8844', '#cc44ff'];
 const alphaGrid = document.getElementById('alphabet-grid');
 const cells = {};
 
 letters.forEach((l, i) => {
   const cell = document.createElement('div');
   cell.className = 'letter-cell';
-  const color = bulbColors[i % bulbColors.length];
+  const color = bulbColors[Math.floor(Math.random() * bulbColors.length)];
   cell.innerHTML = `<div class="letter-char">${l}</div><div class="letter-light"></div>`;
   cell.querySelector('.letter-light').style.setProperty('--bulb-color', color);
   alphaGrid.appendChild(cell);
@@ -1333,61 +1312,72 @@ function playMessage() {
   document.getElementById('secret-display').textContent = '';
   if (msgTimeout) clearTimeout(msgTimeout);
 
-  Object.values(cells).forEach(c => { c.el.classList.remove('active'); c.el.querySelector('.letter-light').style.animation='none'; c.el.querySelector('.letter-light').style.background='rgba(255,255,255,0.1)'; c.el.querySelector('.letter-light').style.boxShadow='none'; });
+  Object.values(cells).forEach(c => { c.el.classList.remove('active'); c.el.querySelector('.letter-light').style.animation='none'; });
 
   let i = 0;
   let displayed = '';
   function next() {
     if (i > 0 && raw[i-1] !== ' ') {
       const prev = cells[raw[i-1]];
-      if (prev) { prev.el.classList.remove('active'); prev.el.querySelector('.letter-light').style.animation='none'; prev.el.querySelector('.letter-light').style.background='rgba(255,255,255,0.1)'; prev.el.querySelector('.letter-light').style.boxShadow='none'; }
+      if (prev) { prev.el.classList.remove('active'); prev.el.querySelector('.letter-light').style.animation='none'; }
     }
     if (i >= raw.length) {
-      document.getElementById('secret-display').textContent = '> Message received from the Upside Down.';
+      document.getElementById('secret-display').textContent = '> Message transmitted.';
       return;
     }
     const ch = raw[i];
     if (ch !== ' ' && cells[ch]) {
       const cell = cells[ch];
       cell.el.classList.add('active');
-      const light = cell.el.querySelector('.letter-light');
-      light.style.animation = '';
-      light.style.background = cell.color;
-      light.style.boxShadow = `0 0 8px ${cell.color}, 0 0 16px ${cell.color}`;
       displayed += ch;
       document.getElementById('secret-display').textContent = '> ' + displayed;
     } else if (ch === ' ') {
       displayed += ' ';
     }
     i++;
-    msgTimeout = setTimeout(next, ch === ' ' ? 400 : 320);
+    msgTimeout = setTimeout(next, ch === ' ' ? 500 : 400);
   }
   next();
 }
 
 document.getElementById('msg-input').addEventListener('keydown', e => { if (e.key === 'Enter') playMessage(); });
 
-/* ─── PARTICLES (floating upside down spores) ─── */
+/* ─── CASSETTE PLAYER LOGIC ─── */
+let isPlaying = false;
+function toggleTape(btn) {
+  isPlaying = !isPlaying;
+  const spools = document.querySelectorAll('.cassette-spool::after');
+  if(isPlaying) {
+    btn.classList.add('playing');
+    btn.textContent = "|| PAUSE";
+    document.getElementById('spool1').style.animationPlayState = 'running';
+    document.getElementById('spool2').style.animationPlayState = 'running';
+  } else {
+    btn.classList.remove('playing');
+    btn.textContent = "▶ PLAY";
+    document.getElementById('spool1').style.animationPlayState = 'paused';
+    document.getElementById('spool2').style.animationPlayState = 'paused';
+  }
+}
+
+/* ─── ATMOSPHERIC PARTICLES ─── */
 const canvas = document.getElementById('particles-canvas');
 const ctx = canvas.getContext('2d');
 let particles = [];
 
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
-for (let i = 0; i < 80; i++) {
+for (let i = 0; i < 150; i++) {
   particles.push({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
     r: Math.random() * 2 + 0.5,
-    vx: (Math.random() - 0.5) * 0.4,
-    vy: -Math.random() * 0.5 - 0.1,
-    alpha: Math.random() * 0.5 + 0.1,
-    color: Math.random() > 0.6 ? '#4a8fff' : (Math.random() > 0.5 ? '#ff4444' : '#aaffaa'),
+    vx: (Math.random() - 0.5) * 0.8,
+    vy: -Math.random() * 0.8 - 0.2,
+    alpha: Math.random() * 0.6 + 0.2,
+    color: Math.random() > 0.8 ? '#4a8fff' : '#888',
     life: Math.random(),
   });
 }
@@ -1397,7 +1387,7 @@ function animParticles() {
   particles.forEach(p => {
     p.x += p.vx;
     p.y += p.vy;
-    p.life += 0.002;
+    p.life += 0.0015;
     if (p.y < -10 || p.life > 1) {
       p.y = canvas.height + 5;
       p.x = Math.random() * canvas.width;
@@ -1413,23 +1403,6 @@ function animParticles() {
   requestAnimationFrame(animParticles);
 }
 animParticles();
-
-/* ─── SCROLL REVEAL ─── */
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.style.opacity = '1';
-      e.target.style.transform = 'translateY(0)';
-    }
-  });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.char-card, .villain-card, .timeline-item, .quote-card').forEach(el => {
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(30px)';
-  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-  revealObserver.observe(el);
-});
 </script>
 </body>
 </html>
